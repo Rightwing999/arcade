@@ -40,6 +40,11 @@ body.run #toast{top:auto;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 118
 #cue{position:fixed;left:50%;bottom:13%;transform:translateX(-50%);z-index:25;font:900 clamp(26px,5vw,40px)/1 Inter,system-ui,sans-serif;padding:10px 20px;border-radius:14px;border:4px solid #231a20;opacity:.72;pointer-events:none;white-space:nowrap}
 @media(max-width:699px){#cue{bottom:20%}}
 #cue.up{background:#ffd11a;color:#231a20}#cue.dn{background:#1f6fff;color:#fff}#cue.hot{opacity:1;transform:translateX(-50%) scale(1.45);box-shadow:0 0 0 6px #fff}#cue.ok{opacity:.35;transform:translateX(-50%)}#cue b{font-weight:900}
+#dev{z-index:70;background:#2b1220b3;align-items:center;justify-content:center;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+.devbox{background:var(--paper,#fff4dc);color:#231a20;border-radius:12px;padding:16px 18px;width:min(860px,100%);max-height:100%;overflow:auto}
+.devbox .row{justify-content:space-between;align-items:center}.devbox h2{margin:0;font-size:26px}.devbox h4{margin:14px 0 7px;font-size:16px}
+#devl div{display:flex;flex-wrap:wrap;gap:8px}#devl button{font-size:15px;padding:10px 13px;min-height:44px;background:#fff;color:#231a20;box-shadow:0 3px 0 #c7a95c}
+#devb{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:45;font-size:14px;padding:9px 13px;opacity:.85}
 .float.chat{white-space:normal;width:max-content;max-width:min(210px,44vw);background:#fff;color:#231a20;text-shadow:none;font-size:14px;line-height:1.2;padding:5px 10px;border-radius:12px;text-align:center}
 .float{position:fixed;left:0;top:0;font:800 21px Mukta,sans-serif;color:#fff;text-shadow:0 2px 0 #000a,0 0 5px #000a;pointer-events:none;white-space:nowrap}
 #brief{align-items:center;justify-content:center;background:#2b122099;cursor:pointer}
@@ -101,9 +106,11 @@ body.run #toast{top:auto;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 118
 <div id="brief" class="pane" role="dialog" aria-labelledby="bh" hidden><div class="card"><h2 id="bh"></h2><p id="bt"></p><small id="bk"></small><div class="left"><i></i></div></div></div>
 <noscript><div style="position:fixed;inset:0;z-index:99;background:#8b1822;color:#fff;font:700 22px/1.4 sans-serif;padding:20vh 28px;text-align:center">This preview cannot run the game.<br>Open it on a computer, or ask for the web link to play on your phone.</div></noscript>
 <div id="cue" hidden aria-hidden="true"></div>
+<div id="dev" class="pane" role="dialog" aria-labelledby="devh" hidden><div class="devbox"><div class="row"><h2 id="devh">Test menu</h2><button id="devx" class="alt">Close</button></div><div id="devl"></div></div></div>
+<button id="devb" hidden>Test menu</button>
 <button id="open" hidden><span>Tap to start</span></button>
 <div id="title" class="pane">
-  <p id="ver">Version 50<br>Dec 29, 2026</p>
+  <p id="ver">Version 51<br>Dec 29, 2026</p>
   <h1>Do Not<br>Redeem</h1>
   <div class="low">
     <p id="how"></p>
@@ -766,7 +773,7 @@ function bossTick(dt){if(bs.s==='fight')songOn();bs.t+=dt;bs.qt-=dt;if(bs.qt<=0&
   const c=bs.card;if(c){c.y=Math.max(.35,c.y-14*dt);c.m.position.set(c.x,c.y+Math.sin(T*3)*.08,-c.r);c.m.rotation.y=T*2.6;if(c.y<1&&pl.gx===c.x&&pl.gr===c.r){bs.carry=c.m;bs.card=null;S.pick();say('Now redeem it!',pl.x,2,pl.z)}}
   if(bs.carry){bs.carry.position.set(pl.x,pl.y+1.35,pl.z);bs.carry.rotation.y=T*3}
   bs.kiosk.scale.setScalar(bs.carry?1+Math.abs(Math.sin(T*6))*.12:1)}
-function victory(){phase='over';$('over').classList.remove('lose');songOff();stopParty();shout('');const nb=score>best;if(nb){best=score;try{localStorage.setItem('dnr-best',best)}catch(e){}}
+function victory(){phase='over';$('over').classList.remove('lose');songOff();stopParty();shout('');const nb=score>best&&!dev;if(nb){best=score;try{localStorage.setItem('dnr-best',best)}catch(e){}}
   $('oh').textContent='Scammer busted!';$('os').textContent=score;$('op').textContent=(nb?'New best score. ':'Best: '+best+'. ')+BOSS+' is back in custody, and everybody got their refund. Start over from the village and everything gets faster.';
   $('again').textContent='Start over, faster';$('again').onclick=()=>{loop++;lives=SET.lives;startZone(0)};panes();$('again').focus();S.up()}
 
@@ -1317,9 +1324,28 @@ function restart(k=phase==='mini'?G.kind:phase){const z=zone;closeGate();unhold(
   ({intro:startIntro,flood:startFlood,pool:startPool,sneak:startSneak,jet:startJet,tarmac:startJet,dance:startDance,vista:G?.next,roof:startRoof,boss:startBoss,end:startBoss,call:startCall}[k]||(()=>startZone(z)))()}
 $('dgo').onclick=()=>{const f=gate;closeGate();if(f){$('dgo').blur();f()}};$('dmenu').onclick=()=>title();
 function panes(){$('cue').hidden=true;cueK='';const g=phase!=='title';$('title').hidden=g;$('hud').hidden=!g;if(phase!=='mini')$('jump').hidden=false;$('call').hidden=phase!=='call';$('over').hidden=phase!=='over';$('bar').hidden=!(phase==='cross'||phase==='roof'||phase==='mini');$('pads').hidden=$('bar').hidden;if(phase!=='call')shout('');bossHud();hud()}
-function title(){xp=grabs=0;closeGate();unhold();stopClip();scene.fog=null;after=null;step=0;phase='title';score=cards=rank=loop=0;lives=SET.lives;zone=0;makeZone(0);phase='title';$('toast').hidden=true;$('best').textContent=best?'Best: '+best:'';panes()}
+function title(){dev=false;$('devb').hidden=true;xp=grabs=0;closeGate();unhold();stopClip();scene.fog=null;after=null;step=0;phase='title';score=cards=rank=loop=0;lives=SET.lives;zone=0;makeZone(0);phase='title';$('toast').hidden=true;$('best').textContent=best?'Best: '+best:'';panes()}
 function begin(z){closeGate();audio();loadSong();loadLines();step=0;after=null;paused=false;$('pause').textContent='Pause';score=cards=rank=loop=calls=grabs=xp=0;bottom=+z===0||z==='i';snub=null;lives=SET.lives;scene.fog=null;if(z==='r'){zone=0;startRoof()}else if(z==='f'){zone=1;startFlood()}else if(z==='w')startPool();else if(z==='s'){zone=2;startSneak()}else if(z==='j'){zone=2;startJet()}else if(z==='d'){zone=2;startDance()}else if(z==='b'){zone=2;cards=5;startBoss()}else if(z==='i'||z==='0'){zone=0;startIntro()}else if(z==='c'){zone=0;cards=8;startCall()}else{startZone(+z||0);if(bottom)snub={o:put('goat',1,0,Math.PI),t:0}}document.activeElement?.blur()}
-function gameOver(){const lost=phase==='mini'?G.kind:phase;const I=loseScene(phase==='mini'?G.kind:phase==='roof'?'roof':phase==='boss'?'boss':['village','city','center'][zone]);phase='over';songOff();S.bad();const nb=score>best;if(nb){best=score;try{localStorage.setItem('dnr-best',best)}catch(e){}}
+/* ----- Hidden test menu: Ctrl+D, or tap the version number five times. Jumps straight to any scene. Scores made this way are never saved as a best ----- */
+let dev=false,devWas=false;
+const NEXT={station:['Village cleared!','Your phone is ringing.',()=>{cards=6;startCall()}],pool:['You made it to Delhi!','There is a water park next to the station. Bonus level!',()=>startPool()],city:['Pool closed!','Nobody showered first, and it is all in the pool now. Next up: Delhi.',()=>startZone(1)],storm:['City cleared!','It is starting to rain. Next up: the monsoon.',()=>{zone=1;startFlood()}],tower:['You beat the monsoon!','That tower is in Noida, where the scammers are.',()=>{zone=1;cards=6;startCall()}],lobby:['You made it to Noida!','So this is where all the calls come from.',()=>startZone(2)],servers:['Call center cleared!','The scam computers are behind that door.',()=>startSneak()],boss:['Scam servers offline!','The manager is not happy.',()=>{cards=5;startBoss()}],airport:['Mr. Refund arrested!','He just escaped, and he is running for his private jet.',()=>startJet()]};
+/* start the right level quietly, then jump to the end of it */
+const at0=z=>{begin(z==='0'?'1':z);if(z==='0')startZone(0);unhold()};
+const winV=v=>()=>{at0({station:'0',pool:'r',city:'w',storm:'1',tower:'f',lobby:'r',servers:'2',boss:'s',airport:'b'}[v]);unhold();const n=NEXT[v];levelDone(n[0],n[1],n[2],v)};
+const loseV=k=>()=>{at0({village:'0',city:'1',center:'2',roof:'r',boss:'b',flood:'f',sneak:'s',jet:'j'}[k]);lives=0;gameOver()};
+const callV=mine=>()=>{at0('c');redeem(mine)};
+const bossV=()=>{at0('b');bs.hp=1;world.remove(bs.card.m);bs.card=null;bs.carry=mesh('card');world.add(bs.carry);redeemHit()};
+const DEV=()=>[['Story scenes',[['Grandma\'s call',()=>at0('i')],['Phone call',()=>at0('c')],['You redeem: explosion',callV(true)],['He gets your cards',callV(false)],['Boss beaten',bossV],['Mansion arrest',()=>{at0('b');startEnding()}],['Runway arrest',()=>{at0('j');startTarmac()}],['Ride to jail',()=>{at0('j');startRide()}],['Dance finale',()=>at0('d')],['Final win card',()=>{at0('d');victory()}]]],
+ ['Win: what plays after each level',[['Village','station'],['First train','pool'],['Wave pool','city'],['City','storm'],['Monsoon','tower'],['Second train','lobby'],['Call center','servers'],['Server room','boss'],['Boss','airport']].map(([n,v])=>[n,winV(v)]).concat([['Airport',()=>{at0('j');startTarmac()}]])],
+ ['Lose: the losing scene for each level',[['Village','village'],['Train','roof'],['City','city'],['Monsoon','flood'],['Call center','center'],['Server room','sneak'],['Boss','boss'],['Airport','jet']].filter(q=>LOSE[q[1]]).map(([n,k])=>[n,loseV(k)])],
+ ['Play a level',[['Village','0'],['First train','r'],['Wave pool','w'],['City','1'],['Monsoon','f'],['Second train','r2'],['Call center','2'],['Server room','s'],['Boss','b'],['Airport','j']].map(([n,z])=>[n,()=>{if(z==='r2'){at0('r');zone=1;startRoof()}else if(z==='0'){at0('0');startZone(0)}else begin(z)}])]];
+function devClose(){$('dev').hidden=true;paused=devWas}
+function devOpen(){if(!$('dev').hidden){devClose();return}devWas=paused;paused=true;
+  $('devl').replaceChildren(...DEV().flatMap(([h,l])=>{const t=document.createElement('h4'),d=document.createElement('div');t.textContent=h;for(const [n,f] of l){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$('dev').hidden=true;closeGate();$('open').hidden=true;audio();f();dev=true;$('devb').hidden=false;b.blur()};d.append(b)}return[t,d]}));
+  $('dev').hidden=false;$('devl').querySelector('button').focus({preventScroll:true})}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code==='KeyD'){e.preventDefault();e.stopImmediatePropagation();devOpen()}else if(!$('dev').hidden){if(e.code==='Escape'){e.preventDefault();devClose()}e.stopImmediatePropagation()}},true);
+$('devx').onclick=devClose;$('devb').onclick=()=>{$('devb').blur();devOpen()};{let n=0,t0=0;$('ver').onclick=()=>{const t=performance.now();n=t-t0<700?n+1:1;t0=t;if(n>=5){n=0;devOpen()}}}
+function gameOver(){const lost=phase==='mini'?G.kind:phase;const I=loseScene(phase==='mini'?G.kind:phase==='roof'?'roof':phase==='boss'?'boss':['village','city','center'][zone]);phase='over';songOff();S.bad();const nb=score>best&&!dev;if(nb){best=score;try{localStorage.setItem('dnr-best',best)}catch(e){}}
   $('oh').textContent=I.h;$('os').textContent=score;
   $('op').textContent=I.p+(nb?' New best score!':' Best: '+best+'.');$('again').textContent='Try this level again';$('again').onclick=()=>restart(lost);panes();$('again').focus()}
 $('how').textContent=touch?'Dodge trains, save cows, grab gift cards. Wait for power lines to go dark. Tap to hop, swipe to turn, Jump to leap two rows.':'Dodge trains, save cows, grab gift cards. Wait for power lines to go dark. Arrow keys or WASD to hop, space to leap two rows.';
