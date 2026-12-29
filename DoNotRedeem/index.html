@@ -103,7 +103,7 @@ body.run #toast{top:auto;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 118
 <div id="cue" hidden aria-hidden="true"></div>
 <button id="open" hidden><span>Tap to start</span></button>
 <div id="title" class="pane">
-  <p id="ver">Version 49<br>Dec 29, 2026</p>
+  <p id="ver">Version 50<br>Dec 29, 2026</p>
   <h1>Do Not<br>Redeem</h1>
   <div class="low">
     <p id="how"></p>
@@ -124,7 +124,7 @@ const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),pick=
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
 
 /* ===== Settings: tweak the game here ===== */
-const SET={xp:{cash:20,snack:10,card:100,cow:60,blue:60,plug:60,storm:60,redeem:60,duck:15},yellEvery:10,jetLength:330,danceSeconds:27,poopFirst:9,poopEvery:[14,19],poopWarn:2.9,bossNeeds:4,bossSong:'boss-song.mp3',bossVolume:.95,lineFile:'scammer-lines.mp3?v=7dc36b',lineVolume:1.35,bossLoop:[8.1614,80.1341],partyVolume:.5,zoneCards:6,introSeconds:8,menuTempo:114,wireOff:2.2,wireWarn:.8,wireOn:1.9,yellVolume:1.3,yellCuts:[[0,1.3],[1.6,1.65],[3.4,1.65],[5.05,2.2]],yellAll:[0,7.25],lives:3,cow:100,step:10,card:25,redeem:100,trainSpeed:27,music:.39,talkDip:.18,tempo:[88,148],roofCars:14,roofSpeed:[7.8,10.8],zoneLength:[48,52,54],
+const SET={xp:{cash:20,snack:10,card:100,cow:60,blue:60,plug:60,storm:60,redeem:60,duck:15},yellEvery:10,jetLength:560,danceSeconds:27,poopFirst:9,poopEvery:[14,19],poopWarn:2.9,bossNeeds:4,bossSong:'boss-song.mp3',bossVolume:.95,lineFile:'scammer-lines.mp3?v=7dc36b',lineVolume:1.35,bossLoop:[8.1614,80.1341],partyVolume:.5,zoneCards:6,introSeconds:8,menuTempo:114,wireOff:2.2,wireWarn:.8,wireOn:1.9,yellVolume:1.3,yellCuts:[[0,1.3],[1.6,1.65],[3.4,1.65],[5.05,2.2]],yellAll:[0,7.25],lives:3,cow:100,step:10,card:25,redeem:100,trainSpeed:27,music:.39,talkDip:.18,tempo:[88,148],roofCars:14,roofSpeed:[7.8,10.8],zoneLength:[48,52,54],
   /* titles and jobs, not castes. at = XP needed, slow = how much traffic slows down for you */
   ranks:[
    {at:0,name:'Chaiwala',slow:1.00,say:'You sell tea by the tracks. Even the goat will not sit with you.'},
@@ -811,17 +811,31 @@ function endTick(dt){const e=en;e.t+=dt;const t=e.t,b=e.boss;e.q-=dt;if(e.q<=0&&
   if(t>6.5&&t<9.4){b.position.y=Math.abs(Math.sin(t*13))*.18;b.rotation.y=Math.sin(t*7)*.3}else if(t>9.4&&t<12){b.position.y=0;b.rotation.y=.35}
   if(t>12&&t<15.6){const k=cl((t-12)/3.6,0,1);b.position.set(-3.4*k,Math.abs(Math.sin(T*9))*.12,-3.4+5*k);b.rotation.y=-.6;e.cops.forEach((c,i)=>{const o=i<2?c.d*1.25:c.d*1.7;c.o.position.set(b.position.x+o,Math.abs(Math.sin(T*9+i))*.12,b.position.z+(i<2?0:-1.2));c.o.rotation.y=Math.PI+.6})}
   once('in',15.6,()=>{b.visible=false;e.cops.forEach((c,i)=>{if(i<2)c.in=1,c.o.visible=false;else{c.o.position.set(c.d*1.2,0,-3.2);c.o.rotation.y=Math.PI}});S.clack();songOn();toast('Everything he bought is being seized','Every refund, finally refunded.',4)});
-  /* the goat: trots up, eats his tie, then helps him into the car */
-  {const o=e.goat;if(t<6.7){o.position.y=Math.abs(Math.sin(T*7+1))*.3}
-   else if(t<9.6){const u=cl((t-6.7)/1.3,0,1);o.position.x=4.3-2.9*u;o.position.z=5.3-7.7*u;o.rotation.y=u<1?Math.PI*.72:Math.PI*.85;trot(o,0,0,u);if(u>=1){chew(o);if(!e.tie.visible){e.tie.visible=true;say('CHOMP! My tie!',.4,3.4,-3);S.clack()}}}
-   else if(t<12){chew(o)}
-   else if(t<15.7){o.rotation.z=0;const u=cl((t-12)/.8,0,1),bump=Math.abs(Math.sin(t*4));o.position.x=1.4*(1-u)+(b.position.x+1.75+bump*.8)*u;o.position.z=-2.4*(1-u)+(b.position.z+1.15+bump*.2)*u;o.position.y=Math.abs(Math.sin(T*11))*.14;o.rotation.y=Math.PI*.9;if(t>13&&!e.bk){e.bk=1;bonk(o,b)}if(t>14.4&&!e.bk2){e.bk2=1;bonk(o,b)}if(e.bk)b.position.y+=(1-bump)*.25}
-   else{const u=cl((t-16)/1.6,0,1);if(!e.gx){e.gx=[o.position.x,o.position.z]}o.position.x=e.gx[0]+(4.4-e.gx[0])*u;o.position.z=e.gx[1]+(5.4-e.gx[1])*u;o.rotation.y=u<1?-.4:Math.PI*.72;if(!trot(o,0,0,u)){chew(o);o.position.y=0}if(t>19&&!e.m9){e.m9=1;maa(o)}}}
+  /* the goat: chases him round the lawn, eats his tie, helps him into the car, then rides everything he owns */
+  {const o=e.goat,hop=(h=.2,w=13)=>Math.abs(Math.sin(T*w))*h,TX=e.toys,S0=16.7,LAST=S0+TX.length*2.8;
+   if(t<.9){const u=t/.9;o.position.set(4.3-2*u,hop(.25),5.3-7.6*u);o.rotation.y=Math.PI*.6}
+   else if(t<3.4){const lag=(t-.32)*5,x=Math.sin(lag)*1.5;o.position.set(x,hop(.22,16),-2.5);o.rotation.y=Math.cos(lag)>0?0:Math.PI;o.rotation.z=Math.sin(T*16)*.08;if(!e.c1){e.c1=1;maa(o,'MAAA!')}}
+   else if(t<3.62){const u=(t-3.4)/.22;o.position.set(1.7*(1-u)+.7*u,.2,-2.5-.4*u);o.rotation.y=Math.PI*.8;o.rotation.z=-.2}
+   else if(t<6.7){if(!e.b0){e.b0=1;bonk(o,b)}o.rotation.z=0;const q=(t-3.62)*2.1;o.position.set(Math.cos(q)*1.9,hop(.3,11),-3.4+1.15+Math.sin(q)*.75);o.rotation.y=-q-Math.PI/2}
+   else if(t<12){const u=cl((t-6.7)/.5,0,1);if(!e.g7)e.g7=[o.position.x,o.position.z];o.position.set(e.g7[0]+(1.4-e.g7[0])*u,0,e.g7[1]+(-2.4-e.g7[1])*u);o.rotation.y=Math.PI*.85;if(u>=1){const pull=Math.sin(T*9);o.position.x=1.4+pull*.14;o.rotation.z=pull*.12;if(!e.tie.visible){e.tie.visible=true;say('CHOMP! My tie!',.4,3.4,-3);S.clack()}}else o.position.y=hop();if(t>9.8&&!e.m8){e.m8=1;maa(o,'Tasty maaa.')}}
+   else if(t<15.7){o.rotation.z=0;const u=cl((t-12)/.8,0,1),bump=Math.abs(Math.sin(t*4));o.position.x=1.4*(1-u)+(b.position.x+1.75+bump*.8)*u;o.position.z=-2.4*(1-u)+(b.position.z+1.15+bump*.2)*u;o.position.y=hop(.14,11);o.rotation.y=Math.PI*.9;if(t>13&&!e.bk){e.bk=1;bonk(o,b)}if(t>14.4&&!e.bk2){e.bk2=1;bonk(o,b)}if(e.bk)b.position.y+=(1-bump)*.25}
+   else if(t<LAST){/* hop onto each thing as it is seized, dance, jump off before it leaves */
+     const lead=.75,i=cl(Math.floor((t-S0+lead)/2.8),0,TX.length-1),y=TX[i],u=t-S0-i*2.8,k=['sportA','sportB','yacht','statue','loot'][i],top=topOf(k)*y.o.scale.y;
+     if(e.gi!==i){e.gi=i;e.gf=[o.position.x,o.position.y,o.position.z]}
+     const v=cl((u+lead)/.85,0,1),w=cl((u-1.72)/.33,0,1);o.rotation.z=0;
+     if(v<1){const q=e.gf;o.position.set(q[0]+(y.o.position.x-q[0])*v,q[1]+(top-q[1])*v+Math.sin(v*Math.PI)*1.6,q[2]+(-1.7-q[2])*v);o.rotation.y=y.x<q[0]?Math.PI:0}
+     else if(u<1.72){o.position.set(y.o.position.x,y.o.position.y+top+hop(.32,9),y.o.position.z);o.rotation.y=t*7;if(e.gn!==i){e.gn=i;maa(o,['Vroom!','Mine now!','Ahoy, maaa!','Handsome!','Munch munch'][i])}}
+     else{if(e.gj!==i){e.gj=i;e.gs=[o.position.x,o.position.y]}o.position.set(e.gs[0]+1.6*w,e.gs[1]*(1-w)+Math.sin(w*Math.PI)*1.1,.75-2.1*w);o.rotation.y=0;if(w>=1)o.position.y=hop(.25,10)}}
+   else{/* trampoline on the police car roof, then chase it down the road */
+     const j=e.jeeps[0].o,u=t-LAST,v=cl(u/.9,0,1),top=topOf('jeep')*j.scale.y;if(!e.gz){e.gz=[o.position.x,o.position.y,o.position.z]}o.rotation.z=0;
+     if(v<1){const q=e.gz;o.position.set(q[0]+(j.position.x+.7-q[0])*v,q[1]+(top-q[1])*v+Math.sin(v*Math.PI)*2.2,q[2]+(j.position.z-q[2])*v);o.rotation.y=Math.PI}
+     else if(u<6.2){const h=Math.abs(Math.sin(u*4.2));o.position.set(j.position.x+.7,top-.05+h*1.1,j.position.z);o.rotation.y=u*2.4;j.position.y=h<.14?-.12:0;if(h<.12&&!e.th){e.th=1;S.clack()}if(h>.5)e.th=0;if(!e.m10){e.m10=1;maa(o,'Boing!')}}
+     else{j.position.y=0;const w=cl((u-6.2)/.4,0,1);if(!e.gq)e.gq=[o.position.x,o.position.y];if(w<1)o.position.set(e.gq[0]+1.6*w,e.gq[1]*(1-w)+Math.sin(w*Math.PI)*.8,3.4);else{o.position.x-=(2.4+(u-6.6)*5)*dt;o.position.y=hop(.3,15)}o.rotation.y=Math.PI;if(w>=1&&!e.m11){e.m11=1;maa(o,'MAAAAA!')}}}}
   /* repossession: a flatbed collects each toy */
-  e.toys.forEach((y,i)=>{const s=16.7+i*2.8;if(t<s)return;const u=t-s;if(!y.tr){y.tr=at2('tow',30,.75,1.25);y.tag=sign('SEIZED');y.tag.scale.setScalar(.42);y.tag.children.slice(1).forEach(l=>l.visible=false);y.tag.position.set(y.x,1.6,-.9);world.add(y.tag);S.crash();eq(y.say,2.7);e.want=y.x}
+  e.toys.forEach((y,i)=>{const s=16.7+i*2.8;if(t<s)return;const u=t-s;if(!y.tr){y.tr=at2('tow',30,.75,1.25);y.tag=sign('SEIZED');y.tag.scale.setScalar(.42);y.tag.children.slice(1).forEach(l=>l.visible=false);y.tag.position.set(y.x,-.1,-.65);world.add(y.tag);S.crash();eq(y.say,2.7);e.want=y.x}
     const stop=y.x-.75;if(u<1)y.tr.position.x=30+(stop-30)*(1-(1-u)**3);else if(u<1.55){const k=(u-1)/.55;y.tr.position.x=stop;y.o.position.set(y.x,.72*k+Math.sin(k*Math.PI)*1.3,-1.7+2.45*k);if(k>.9&&!y.up){y.up=1;S.crash();puff(y.x,.8,.8,8,[0xe8d3ae,0xffffff])}}
     else{const v=(u-1.55);y.tr.position.x=stop-14*v*v-3*v;y.o.position.set(y.tr.position.x+.75,.72,.75);if(!y.h){y.h=1;S.honk()}}
-    y.tag.position.set(y.o.position.x,y.o.position.y+(i===3?2.9:1.75),y.o.position.z+.7);if(y.tr.position.x<-45)y.tr.visible=y.o.visible=y.tag.visible=false});
+    y.tag.position.set(y.o.position.x,y.o.position.y+(i===3?.1:-.1),y.o.position.z+1.05);if(y.tr.position.x<-45)y.tr.visible=y.o.visible=y.tag.visible=false});
   const last=16.7+e.toys.length*2.8;
   if(t<16.7)e.want=t<2.2?0:0;if(t>last)e.want=-3;
   once('tiny',last,()=>eq('I am only a small scammer! Very tiny!',2.6));once('cuffs',last+2.9,()=>eq('Can I get a refund on these handcuffs?',2.4));once('bye',last+5.6,()=>{e.jeeps[0].off=1;eq('Hello, prison? Your computer has a virus!',3.2);S.honk()});
@@ -1005,18 +1019,20 @@ function startSneak(){const g=stage('sneak',0x0b1420,{raga:5,style:'sneak'}),N=M
     const p=g.pcs.find(q=>q.x===nx&&q.r===nr);if(p&&!p.off){p.off=1;p.o.geometry=mesh('pcOff').geometry;g.left--;g.safe=[pl.gx,pl.gr];add(150);S.dead();S.up();gain('plug');say('Unplugged! +150',nx,2,-nr);puff(nx,1,-nr,14,[0x7fffb0,0xffc21a,0x35e0ff]);if(g.left===ALL/2&&lives<SET.lives){lives++;hud();say('Tea break! +1 life',pl.x,2.6,pl.z)}if(g.left===ALL-1)gsay('Thank you! My money is back!',2.4);if(!g.left){g.door.visible=false;toast('Every server is off','The door at the far end is open. Run!',3.5)}}
     if(cell(nx,nr)==='E'){if(g.left)say(g.left+' still plugged in',nx,2,-nr);else ok=true}pl.mv={fx:pl.x,fz:pl.z,tx:ok?nx:pl.gx,tz:-(ok?nr:pl.gr),t:0,d:.15,h:.28};if(ok){pl.gx=nx;pl.gr=nr}tone(210,260,.05,'triangle',.08)};
   g.tick=dt=>{const f=1+loop*.12+(ALL-g.left)*.045;g.ct=(g.ct||0)+dt*f;if(pl.mv){const m=pl.mv;m.t+=dt/m.d;const k=Math.min(1,m.t);pl.x=m.fx+(m.tx-m.fx)*k;pl.z=m.fz+(m.tz-m.fz)*k;pl.y=Math.sin(k*Math.PI)*m.h;if(k>=1){pl.mv=null;pl.y=0;if(pl.gr===N-1&&!g.over){g.over=1;S.up();after={t:.5,f:()=>levelDone('Scam servers offline!','Eight grandmas just got their money back. The manager is not happy.',startBoss,'boss')};return}if(pl.q){const q=pl.q;pl.q=null;g.act(q)}}}
-    let seen=false;for(const q of g.lz){const c=(g.ct+q.ph)%3.3,on=c<1.7,wn=c>2.75;q.o.visible=on||wn&&(T*14|0)%2===0;q.o.scale.y=on?1:.4;q.d.visible=on;if(on&&!pl.inv&&!g.over&&Math.abs(pl.x-q.x)<.45&&Math.abs(pl.z+q.r)<.45){g.meter=1;S.zap()}}
+    let seen=false,hit='';for(const q of g.lz){const c=(g.ct+q.ph)%3.3,on=c<1.7,wn=c>2.75;q.o.visible=on||wn&&(T*14|0)%2===0;q.o.scale.y=on?1:.4;q.d.visible=on;if(on&&!pl.inv&&!g.over&&Math.abs(pl.x-q.x)<.45&&Math.abs(pl.z+q.r)<.45)hit='laser'}
     for(const e of g.eyes){if(e.cam){e.a=e.a0+Math.sin(g.ct*e.w+e.ph)*e.am;e.o.rotation.y=e.a+Math.PI}else{const n=Math.abs(e.p1-e.p0),u=(g.ct*e.v+e.ph)%(2*n),fw=u<n,q=e.p0+Math.sign(e.p1-e.p0)*(fw?u:2*n-u),sg=Math.sign(e.p1-e.p0)*(fw?1:-1);if(e.ax==='x'){e.x=q;e.z=-e.k;e.a=sg*Math.PI/2}else{e.x=e.k;e.z=-q;e.a=sg>0?Math.PI:0}const x=e.x;e.o.position.set(x,Math.abs(Math.sin(g.t*8))*.08,e.z);e.o.rotation.y=e.a+Math.PI}
       const {p,n}=e.c,h=e.h;const ds=[];for(let i=0;i<n;i++)ds.push(reach(e.x,e.z,e.a-h+2*h*i/(n-1),e.len));
       /* each slice is only as long as its shorter edge, so nothing is ever drawn past a rack */
       for(let i=1;i<n;i++){const a0=e.a-h+2*h*(i-1)/(n-1),a1=e.a-h+2*h*i/(n-1),d=Math.min(ds[i-1],ds[i]),j=(i-1)*9;p[j]=e.x;p[j+2]=e.z;p[j+3]=e.x+Math.sin(a0)*d;p[j+5]=e.z+Math.cos(a0)*d;p[j+6]=e.x+Math.sin(a1)*d;p[j+8]=e.z+Math.cos(a1)*d}e.c.m.geometry.attributes.position.needsUpdate=true;
-      const dx=pl.x-e.x,dz=pl.z-e.z,d=Math.hypot(dx,dz);let da=Math.atan2(dx,dz)-e.a;da=Math.atan2(Math.sin(da),Math.cos(da));const s=!pl.inv&&!g.over&&(d<.5&&!e.cam||d<e.len&&Math.abs(da)<h&&reach(e.x,e.z,Math.atan2(dx,dz),e.len)>=d-.02);if(s)seen=true;e.c.m.material.color.set(s?0xff2a2a:e.cam?0xffd21f:0xffa03a)}
+      const dx=pl.x-e.x,dz=pl.z-e.z,d=Math.hypot(dx,dz);let da=Math.atan2(dx,dz)-e.a;da=Math.atan2(Math.sin(da),Math.cos(da));const s=!pl.inv&&!g.over&&(d<.5&&!e.cam||d<e.len&&Math.abs(da)<h&&reach(e.x,e.z,Math.atan2(dx,dz),e.len)>=d-.02);if(s)seen=true;if(!e.cam&&!pl.inv&&!g.over&&d<.62)hit='guard';e.c.m.material.color.set(s?0xff2a2a:e.cam?0xffd21f:0xffa03a)}
     g.meter=cl(g.meter+(seen?dt/.42:-dt*1.5),0,1);if(seen&&!g.ping){g.ping=1;tone(1300,1500,.12,'square',.07);say('!',pl.x,1.7,pl.z)}if(!seen)g.ping=0;
-    if(g.meter>=1&&!pl.inv){g.meter=0;for(let i=0;i<6;i++)tone(i%2?700:950,i%2?690:940,.16,'square',.07,i*.16);say('Spotted!',pl.x,2.2,pl.z);if(ghurt())return;[pl.gx,pl.gr]=g.safe;pl.mv=pl.q=null;pl.x=pl.gx;pl.z=-pl.gr;pl.y=0}
+    /* touching a laser or a guard costs a life on the spot */
+    if(hit&&!pl.inv){g.meter=0;if(hit==='laser'){S.zap();puff(pl.x,.6,pl.z,16,[0xff2a2a,0xfff27a,0xffffff],3)}else{S.crash();puff(pl.x,.8,pl.z,14,[0xffffff,0xffa03a],3)}if(!calm)shake=.35;say(hit==='laser'?'ZAPPED!':'CAUGHT!',pl.x,2.5,pl.z);if(ghurt())return;[pl.gx,pl.gr]=g.safe;pl.mv=pl.q=null;pl.x=pl.gx;pl.z=-pl.gr;pl.y=0}
+    else if(g.meter>=1&&!pl.inv){g.meter=0;for(let i=0;i<6;i++)tone(i%2?700:950,i%2?690:940,.16,'square',.07,i*.16);say('SPOTTED!',pl.x,2.5,pl.z);if(ghurt())return;[pl.gx,pl.gr]=g.safe;pl.mv=pl.q=null;pl.x=pl.gx;pl.z=-pl.gr;pl.y=0}
     for(const p of g.pcs)if(!p.off&&R()<dt*3)bit(p.x+rnd(-.3,.3),1.2,-p.r,0,1.2,0,{c:0x7fffb0,s:.09,g:0,t:.6});
     g.heat=seen?1:.12+(ALL-g.left)*.05;g.prog=(ALL-g.left)/ALL*.85+(g.left?0:pl.gr/N*.15)};
   g.cam=a=>{const D=Math.max(19,4.9/(.268*a));wt.set(pl.x*(a<1?.85:.62),0,pl.z-1.9);wp.set(wt.x+D*.08,D*.84,wt.z+D*.52);return 30};
-  brief('Scammer server room','Unplug all eight pink computers by bumping into them. Stay out of the camera beams, dodge the guards, and wait for the red lasers to switch off. Every plug you pull makes the guards faster.')}
+  brief('Scammer server room','Unplug all eight pink computers by bumping into them. Red lasers and guards cost a life if you touch them, and so do camera beams if you linger. Wait for the lasers to switch off. Every plug you pull makes the guards faster.')}
 
 /* ----- Airport escape: terminal, security, baggage belts, tarmac -----
    Obstacles come in rows. Rows are always far enough apart to land one move before the next, and a row never needs a jump and a duck at once. */
@@ -1083,7 +1099,7 @@ function startJet(){const g=stage('jet',AIR[0].bg,{raga:6,style:'chase'}),LEN=SE
   /* one line per wheelchair, and no line twice in a run */g.used=new Set();const chat=(t,x,y,z)=>{say(t,x,y,z);const f=floats[floats.length-1];f.e.classList.add('chat');f.t=1.7};const voice=(t,x,y,z)=>{(g.log=g.log||[]).push(t);chat(t,x,y,z);if(!clipSrc)speak(t)};
   g.ref=at('boss',0,-14,1.05,Math.PI);g.gap=15;g.th=3;g.slow=0;pl.z=0;pl.d=0;pl.lane=0;pl.vy=0;pl.duck=0;g.tk=4;
   g.act=k=>{if(paused||g.fin)return;if(k==='l')pl.lane=cl(pl.lane-1,-2,2);if(k==='r')pl.lane=cl(pl.lane+1,-2,2);if((k==='u'||k==='j')&&pl.y<=.01){pl.vy=7.6;pl.duck=0;S.leap()}if(k==='d'){pl.duck=.6;if(pl.y>0)pl.vy=-9}};
-  g.tick=dt=>{const v=(7.1+pl.d/LEN*1.7)*(1+loop*.06)*(g.slow>0?.45:1);g.v=v;g.slow-=dt;const p0=pl.d;pl.d+=v*dt;pl.z=-pl.d;pl.vy-=22*dt;pl.y=Math.max(0,pl.y+pl.vy*dt);if(!pl.y)pl.vy=0;pl.duck=Math.max(0,pl.duck-dt);pl.x+=(pl.lane*LW-pl.x)*Math.min(1,dt*13);pl.m.scale.y+=((pl.duck?.48:1)-pl.m.scale.y)*Math.min(1,dt*22);pl.m.rotation.z=Math.sin(pl.d*2.4)*.08;
+  g.tick=dt=>{const v=(7.1+pl.d/LEN*1.7)*(1+loop*.06)*(g.slow>0?.45:1);g.v=v;if(pl.d>LEN/2&&!g.hf){g.hf=1;if(lives<SET.lives){lives++;hud();say('Halfway! Chai, +1 life',pl.x,2,pl.z)}else say('Halfway there!',pl.x,2,pl.z);S.up()}g.slow-=dt;const p0=pl.d;pl.d+=v*dt;pl.z=-pl.d;pl.vy-=22*dt;pl.y=Math.max(0,pl.y+pl.vy*dt);if(!pl.y)pl.vy=0;pl.duck=Math.max(0,pl.duck-dt);pl.x+=(pl.lane*LW-pl.x)*Math.min(1,dt*13);pl.m.scale.y+=((pl.duck?.48:1)-pl.m.scale.y)*Math.min(1,dt*22);pl.m.rotation.z=Math.sin(pl.d*2.4)*.08;
     const sc=Math.max(0,AIR.findIndex(q=>pl.d<q.b*LEN));if(sc!==g.sec&&pl.d<LEN){g.sec=sc;if(sc){add(100);toast(['','Security check','Baggage belts','Out on the tarmac'][sc],['','No time to queue! +100','Hop on, and mind the luggage. +100','There is his jet! +100'][sc],2.4);S.up()}}_c1.set(AIR[sc].bg);scene.background.lerp(_c1,Math.min(1,dt*3));scene.fog.color.copy(scene.background);
     g.gap+=((9.5+Math.sin(g.t*.7)*1.3+(g.slow>0?4:0))-g.gap)*dt*.9;const rd=Math.min(LEN+6,pl.d+g.gap);g.rl=g.rl||0;if(R()<dt*.9)g.rl=pick(LS);g.ref.position.set(g.ref.position.x+(g.rl*LW-g.ref.position.x)*dt*4,Math.abs(Math.sin(g.t*11))*.2,-rd);g.ref.rotation.z=Math.sin(g.t*11)*.1;
     /* he drops a bag now and then, only where there is room to deal with it */
@@ -1091,7 +1107,7 @@ function startJet(){const g=stage('jet',AIR[0].bg,{raga:6,style:'chase'}),LEN=SE
     if((g.tk-=dt)<0){g.tk=6.5;gsay(deal('run',RUNS),3)}
     /* line skippers: wheeled across bragging, then up on their feet and off to the gate */
     for(const q of g.wk){const w=q.d-pl.d,D=q.dir;q.ch.visible=w<46&&w>-9;if(!q.ch.visible){q.p.visible=false;continue}const u=cl((40-w)/20,0,1),x=D*(-8+u*13);q.ch.position.x=x-D*Math.max(0,17-w)*.03;q.ch.rotation.z=u<1?Math.sin(g.t*14)*.03:0;
-      if(w<38&&!q.a){q.a=1;do q.t=deal('chair',[...BRAG,...CURED]);while(g.used.has(q.t));g.used.add(q.t);if(BRAG.includes(q.t))voice(q.t,x*.6,2.5,-q.d)}
+      if(w<38&&!q.a){q.a=1;/* once every line has been heard this run, the rest go by quietly */const all=[...BRAG,...CURED].filter(z=>!g.used.has(z));q.t='';if(all.length){for(let n=0;n<30&&(!q.t||g.used.has(q.t));n++)q.t=deal('chair',[...BRAG,...CURED]);if(g.used.has(q.t))q.t=all[0];g.used.add(q.t)}if(BRAG.includes(q.t))voice(q.t,x*.6,2.5,-q.d)}
       if(w<20&&!q.up){q.up=1;q.ch.geometry=mesh('wch').geometry;q.p.visible=true;S.up();if(CURED.includes(q.t))voice(q.t,D*5.9,2.7,-q.d)}
       if(q.up){const h=cl((20-w)/4,0,1),go=cl((15.5-w)/13,0,1);q.p.position.set(D*(5.8+go*4.2),Math.sin(h*Math.PI)*.9+(go>0?Math.abs(Math.sin(g.t*13))*.12:0),-q.d+.5-go*.5);q.p.rotation.y=go>0?-D*Math.PI/2:h*Math.PI*2+Math.PI;if(go>=1)q.p.visible=false}}
     const s0=A(2),s1=B(2);for(const [s,o,x] of g.slat){const q=pl.d-6+((o-g.t*2.2)%48+48)%48;s.visible=q>s0&&q<s1;s.position.set(x,.02,-q)}
