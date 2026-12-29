@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Arcade</title>
+<style>
+  :root {
+    --bg: #0d1519; --panel: #16232a; --line: #2a3d46;
+    --text: #eef4f2; --muted: #9db2b5; --accent: #ffb545;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, "Segoe UI", sans-serif; }
+  [hidden] { display: none !important; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 14px 20px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  h1 { margin: 0 auto 0 0; font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+  #search { width: min(280px, 100%); padding: 9px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .chip { padding: 8px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; white-space: nowrap; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1c1303; font-weight: 700; }
+  #filters { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding: 4px; }
+
+  main { max-width: 1500px; margin: 0 auto; padding: 8px 20px 48px; }
+  h2 { margin: 22px 0 12px; font-size: 1.1rem; }
+  h2 span { color: var(--muted); font-weight: 400; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+  #recent { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+
+  .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .card:hover { border-color: var(--accent); }
+  .play { display: block; color: inherit; text-decoration: none; }
+  .art { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; font-size: 2.6rem; font-weight: 800; color: rgba(255,255,255,.85); }
+  .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .label { padding: 10px 12px 12px; }
+  .label strong { display: block; }
+  .label small { color: var(--muted); font-size: .875rem; }
+  .tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+  .tools button { width: 36px; height: 36px; border: 0; border-radius: 8px; background: rgba(8,14,17,.8); }
+  .tools button[aria-pressed="true"] { color: var(--accent); }
+
+  dialog { max-width: 440px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  dialog::backdrop { background: rgba(0,0,0,.65); }
+  dialog h2 { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<script>
+/* ===================== SETTINGS: edit this part ===================== */
+
+const SITE_NAME = "My Arcade";
+const SAVE_NAME = "my_arcade";   // name used to remember favorites and recent games
+const MAX_RECENT = 5;            // how many games "Keep playing" shows
+
+/* Add one { ... } block per game, newest at the top.
+     title     name on the card
+     link      where the game is, e.g. "games/my-game/"  ("" = Coming soon)
+     image     thumbnail, e.g. "thumbs/my-game.jpg"      ("" = colored tile)
+     category  makes the filter buttons automatically
+     tagline   short line under the title
+     about     text shown by the "i" button                              */
+const GAMES = [
+  { title: "Sample Game One",   link: "", image: "", category: "Action",    tagline: "Replace me",     about: "Describe the game and its controls here." },
+  { title: "Sample Game Two",   link: "", image: "", category: "Strategy",  tagline: "Replace me too", about: "Describe the game and its controls here." },
+  { title: "Sample Game Three", link: "", image: "", category: "RPG",       tagline: "And me",         about: "Describe the game and its controls here." },
+];
+
+/* =================== END SETTINGS =================================== */
+</script>
+
+<header>
+  <div class="bar">
+    <h1 id="site"></h1>
+    <input id="search" type="search" placeholder="Search" aria-label="Search games">
+    <button id="sort" class="chip" type="button">Newest</button>
+  </div>
+  <div id="filters"></div>
+</header>
+
+<main>
+  <section id="recentWrap" hidden>
+    <h2>Keep playing</h2>
+    <div id="recent" class="grid"></div>
+  </section>
+  <h2>Games <span id="count"></span></h2>
+  <div id="grid" class="grid"></div>
+  <p id="empty" hidden>No games match. Try another search or filter.</p>
+</main>
+
+<dialog id="info" aria-labelledby="infoTitle">
+  <h2 id="infoTitle"></h2>
+  <p id="infoText"></p>
+  <form method="dialog"><button class="chip">Close</button></form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const load = key => { try { return JSON.parse(localStorage.getItem(SAVE_NAME + "_" + key)) || []; } catch { return []; } };
+const save = (key, value) => { try { localStorage.setItem(SAVE_NAME + "_" + key, JSON.stringify(value)); } catch {} };
+
+let favorites = load("favorites"), recent = load("recent");
+let filter = "All", sortAZ = false;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function card(game, small) {
+  const box = el("div", "card");
+  const play = el(game.link ? "a" : "div", "play");
+  if (game.link) {
+    play.href = game.link;
+    play.addEventListener("click", () => {
+      recent = [game.title, ...recent.filter(t => t !== game.title)].slice(0, MAX_RECENT);
+      save("recent", recent);
+    });
+  }
+  const art = el("div", "art", game.title.charAt(0));
+  const hue = [...game.title].reduce((n, c) => n * 31 + c.charCodeAt(0) >>> 0, 7) % 360;
+  art.style.background = `hsl(${hue} 45% 32%)`;
+  if (game.image) {
+    const img = el("img");
+    img.src = game.image; img.alt = ""; img.loading = "lazy";
+    img.onerror = () => img.remove();
+    art.append(img);
+  }
+  const label = el("div", "label");
+  label.append(el("strong", "", game.title));
+  if (!small) label.append(el("small", "", game.link ? game.tagline : "Coming soon"));
+  play.append(art, label);
+  box.append(play);
+
+  if (!small) {
+    const tools = el("div", "tools");
+    const about = el("button", "", "i");
+    about.type = "button";
+    about.setAttribute("aria-label", "About " + game.title);
+    about.onclick = () => { $("infoTitle").textContent = game.title; $("infoText").textContent = game.about; $("info").showModal(); };
+    const star = el("button", "", "★");
+    star.type = "button";
+    star.setAttribute("aria-label", "Favorite " + game.title);
+    star.setAttribute("aria-pressed", favorites.includes(game.title));
+    star.onclick = () => {
+      const on = !favorites.includes(game.title);
+      favorites = on ? [...favorites, game.title] : favorites.filter(t => t !== game.title);
+      save("favorites", favorites);
+      star.setAttribute("aria-pressed", on);
+      if (filter === "★ Favorites") render();
+    };
+    tools.append(about, star);
+    box.append(tools);
+  }
+  return box;
+}
+
+function render() {
+  const words = $("search").value.trim().toLowerCase();
+  let list = GAMES.filter(g =>
+    (filter === "All" || (filter === "★ Favorites" ? favorites.includes(g.title) : g.category === filter)) &&
+    `${g.title} ${g.tagline} ${g.category}`.toLowerCase().includes(words));
+  if (sortAZ) list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+  $("grid").replaceChildren(...list.map(g => card(g)));
+  $("count").textContent = list.length;
+  $("empty").hidden = list.length > 0;
+}
+
+function renderRecent() {
+  const played = recent.map(t => GAMES.find(g => g.title === t && g.link)).filter(Boolean);
+  $("recentWrap").hidden = !played.length;
+  $("recent").replaceChildren(...played.map(g => card(g, true)));
+}
+
+document.title = $("site").textContent = SITE_NAME;
+for (const name of ["All", "★ Favorites", ...new Set(GAMES.map(g => g.category))]) {
+  const button = el("button", "chip", name);
+  button.type = "button";
+  button.setAttribute("aria-pressed", name === filter);
+  button.onclick = () => {
+    filter = name;
+    for (const b of $("filters").children) b.setAttribute("aria-pressed", b === button);
+    render();
+  };
+  $("filters").append(button);
+}
+$("search").oninput = render;
+$("sort").onclick = () => { sortAZ = !sortAZ; $("sort").textContent = sortAZ ? "A to Z" : "Newest"; render(); };
+window.addEventListener("pageshow", () => { recent = load("recent"); renderRecent(); });
+render();
+</script>
+</body>
+</html>
