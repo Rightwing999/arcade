@@ -57,6 +57,7 @@ body.run #toast{top:auto;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 118
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;align-items:center}
 .pick button{font-size:15px;min-height:44px;padding:8px 13px;background:#f3dfa8;box-shadow:0 3px 0 #c7a95c}
 .pick{gap:8px;margin-top:6px}#title h3{font:800 16px/1.2 Mukta,system-ui,sans-serif;margin:16px 0 0}.pick button{display:flex;align-items:center;gap:7px}.pick i{font:400 17px/1 Shrikhand,Georgia,serif;color:var(--red)}.pick .bossb{background:var(--red);color:#fff;box-shadow:0 3px 0 #7d0f1b}.pick .bossb i{color:var(--gold)}.pick .bonus{background:var(--teal);color:#fff;box-shadow:0 3px 0 #054a46}.pick .bonus i{color:var(--gold)}
+#ver{position:absolute;margin:0;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(16px,env(safe-area-inset-right,0px));background:#2b1220d9;color:#fff;font-size:14px;font-weight:700;line-height:1.3;padding:6px 11px;border-radius:8px;text-align:right}
 .story{flex-wrap:wrap;display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:13px;border-top:2px dashed #c7a95c;font-size:15px;line-height:1.3}.story svg{width:42px;flex:none}.story p{flex:1 1 170px}.story b{display:block;font-weight:800}.story button{flex:none;background:none;box-shadow:none;border:2px solid var(--teal);color:var(--teal);font-size:15px;min-height:44px;padding:6px 14px;border-radius:22px}
 @media(max-width:480px){#title .low{padding:14px 15px;font-size:16px}#title .pick button{padding:8px 10px}#title h1{font-size:62px}.story{font-size:14px}}
 @media(max-height:780px){#title{padding-top:12px;padding-bottom:14px}#title .low{padding:12px 16px}#title h3{margin-top:9px}#title .row{margin-top:8px}#title .pick{margin-top:4px;gap:6px}.story{margin-top:9px;padding-top:9px}#title button{min-height:42px}}
@@ -102,6 +103,7 @@ body.run #toast{top:auto;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 118
 <div id="cue" hidden aria-hidden="true"></div>
 <button id="open" hidden><span>Tap to start</span></button>
 <div id="title" class="pane">
+  <p id="ver">Version 46<br>Dec 29, 2026</p>
   <h1>Do Not<br>Redeem</h1>
   <div class="low">
     <p id="how"></p>
