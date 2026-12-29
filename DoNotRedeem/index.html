@@ -103,7 +103,7 @@ body.run #toast{top:auto;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 118
 <div id="cue" hidden aria-hidden="true"></div>
 <button id="open" hidden><span>Tap to start</span></button>
 <div id="title" class="pane">
-  <p id="ver">Version 48<br>Dec 29, 2026</p>
+  <p id="ver">Version 49<br>Dec 29, 2026</p>
   <h1>Do Not<br>Redeem</h1>
   <div class="low">
     <p id="how"></p>
@@ -124,7 +124,7 @@ const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),pick=
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
 
 /* ===== Settings: tweak the game here ===== */
-const SET={xp:{cash:20,snack:10,card:100,cow:60,blue:60,plug:60,storm:60,redeem:60,duck:15},yellEvery:10,jetLength:330,danceSeconds:27,poopFirst:9,poopEvery:[14,19],poopWarn:2.9,bossNeeds:4,bossSong:'boss-song.mp3',bossVolume:.95,lineFile:'scammer-lines.mp3?v=7dc36b',lineVolume:1.35,bossLoop:[8.1614,80.1341],partyVolume:.5,zoneCards:6,introSeconds:8,menuTempo:114,wireOff:2.2,wireWarn:.8,wireOn:1.9,yellVolume:1.3,yellCuts:[[0,1.3],[1.6,1.65],[3.4,1.65],[5.05,2.2]],yellAll:[0,7.25],lives:3,cow:100,step:10,card:25,redeem:100,trainSpeed:27,music:.39,talkDip:.18,tempo:[88,148],roofCars:14,roofSpeed:[7.8,10.8],zoneLength:[48,52,42],
+const SET={xp:{cash:20,snack:10,card:100,cow:60,blue:60,plug:60,storm:60,redeem:60,duck:15},yellEvery:10,jetLength:330,danceSeconds:27,poopFirst:9,poopEvery:[14,19],poopWarn:2.9,bossNeeds:4,bossSong:'boss-song.mp3',bossVolume:.95,lineFile:'scammer-lines.mp3?v=7dc36b',lineVolume:1.35,bossLoop:[8.1614,80.1341],partyVolume:.5,zoneCards:6,introSeconds:8,menuTempo:114,wireOff:2.2,wireWarn:.8,wireOn:1.9,yellVolume:1.3,yellCuts:[[0,1.3],[1.6,1.65],[3.4,1.65],[5.05,2.2]],yellAll:[0,7.25],lives:3,cow:100,step:10,card:25,redeem:100,trainSpeed:27,music:.39,talkDip:.18,tempo:[88,148],roofCars:14,roofSpeed:[7.8,10.8],zoneLength:[48,52,54],
   /* titles and jobs, not castes. at = XP needed, slow = how much traffic slows down for you */
   ranks:[
    {at:0,name:'Chaiwala',slow:1.00,say:'You sell tea by the tracks. Even the goat will not sit with you.'},
