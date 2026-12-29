@@ -103,7 +103,7 @@ body.run #toast{top:auto;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 118
 <div id="cue" hidden aria-hidden="true"></div>
 <button id="open" hidden><span>Tap to start</span></button>
 <div id="title" class="pane">
-  <p id="ver">Version 47<br>Dec 29, 2026</p>
+  <p id="ver">Version 48<br>Dec 29, 2026</p>
   <h1>Do Not<br>Redeem</h1>
   <div class="low">
     <p id="how"></p>
@@ -124,7 +124,7 @@ const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),pick=
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
 
 /* ===== Settings: tweak the game here ===== */
-const SET={xp:{cash:20,snack:10,card:100,cow:60,blue:60,plug:60,storm:60,redeem:60,duck:15},yellEvery:10,jetLength:330,danceSeconds:27,poopFirst:9,poopEvery:[14,19],poopWarn:2.9,bossNeeds:4,bossSong:'boss-song.mp3',bossVolume:.95,lineFile:'scammer-lines.mp3?v=7dc36b',lineVolume:1.35,bossLoop:[8.1614,80.1341],partyVolume:.5,zoneCards:4,introSeconds:8,menuTempo:114,wireOff:2.2,wireWarn:.8,wireOn:1.9,yellVolume:1.3,yellCuts:[[0,1.3],[1.6,1.65],[3.4,1.65],[5.05,2.2]],yellAll:[0,7.25],lives:3,cow:100,step:10,card:25,redeem:100,trainSpeed:27,music:.39,talkDip:.18,tempo:[88,148],roofCars:14,roofSpeed:[7.8,10.8],zoneLength:[24,26,26],
+const SET={xp:{cash:20,snack:10,card:100,cow:60,blue:60,plug:60,storm:60,redeem:60,duck:15},yellEvery:10,jetLength:330,danceSeconds:27,poopFirst:9,poopEvery:[14,19],poopWarn:2.9,bossNeeds:4,bossSong:'boss-song.mp3',bossVolume:.95,lineFile:'scammer-lines.mp3?v=7dc36b',lineVolume:1.35,bossLoop:[8.1614,80.1341],partyVolume:.5,zoneCards:6,introSeconds:8,menuTempo:114,wireOff:2.2,wireWarn:.8,wireOn:1.9,yellVolume:1.3,yellCuts:[[0,1.3],[1.6,1.65],[3.4,1.65],[5.05,2.2]],yellAll:[0,7.25],lives:3,cow:100,step:10,card:25,redeem:100,trainSpeed:27,music:.39,talkDip:.18,tempo:[88,148],roofCars:14,roofSpeed:[7.8,10.8],zoneLength:[48,52,42],
   /* titles and jobs, not castes. at = XP needed, slow = how much traffic slows down for you */
   ranks:[
    {at:0,name:'Chaiwala',slow:1.00,say:'You sell tea by the tracks. Even the goat will not sit with you.'},
@@ -447,7 +447,7 @@ function makeZone(z){clear();vends=[];vendT=1;world=new THREE.Group();scene.add(
     if(row.t==='cow'){const gx=Math.round(rnd(-3,3)),m=put('cow',gx,r,R()<.5?0:Math.PI);row.cow={m,gx,s:'on'};row.keep=gx}
     if(row.t==='g'&&r>1&&near(1)!=='wire'&&near(-1)!=='wire'){const n=z===2?4:3;for(let i=0;i<n;i++){const x=Math.round(rnd(-5,5));if(row.obs[x]||Math.abs(x)<1&&r<5)continue;row.obs[x]=put(pick(OBST[z]),x,r)}}}
   if(z!==2){const bag=[...VK].sort(()=>R()-.5),gs=rows.filter(w=>w&&w.t==='g'&&w.r>1&&rows[w.r+1]?.t!=='wire'&&rows[w.r-1]?.t!=='wire');let k=0;
-    for(const w of gs){if(k&&R()<.25)continue;const free=[-4,-3,-2,2,3,4].filter(x=>!w.obs[x]&&rows[w.r+1]?.keep!==x&&rows[w.r-1]?.keep!==x);if(!free.length||Object.keys(w.obs).length>3)continue;const x=pick(free),n=bag[k++%5],m=put(n,x,w.r);m.scale.setScalar(1.06);w.obs[x]=m;w.vend=w.vend||{};const v={m,k:n,x,r:w.r};w.vend[x]=v;vends.push(v);
+    for(const w of gs){if(k&&R()<.45)continue;const free=[-4,-3,-2,2,3,4].filter(x=>!w.obs[x]&&rows[w.r+1]?.keep!==x&&rows[w.r-1]?.keep!==x);if(!free.length||Object.keys(w.obs).length>3)continue;const x=pick(free),n=bag[k++%5],m=put(n,x,w.r);m.scale.setScalar(1.06);w.obs[x]=m;w.vend=w.vend||{};const v={m,k:n,x,r:w.r};w.vend[x]=v;vends.push(v);
       if(R()<.5){const q=bag[(k+2)%5],sx=(x>0?-1:1)*6.5,e=put(q,sx,w.r);e.scale.setScalar(1.1);vends.push({m:e,k:q,x:sx,r:w.r})}}}
   for(let r=1;r<seq.length;r++){const row=rows[r];for(const o of [-1,1]){const k=rows[r+o]?.keep;if(k!=null&&row.obs[k]){world.remove(row.obs[k]);delete row.obs[k]}}
     }
@@ -465,6 +465,8 @@ function move(dx,dr,leap){if(phase!=='cross'||pl.dead||paused)return;if(pl.mv){p
     else if(Math.abs(nx+dx)<=5){c.gx+=dx;S.moo()}else ok=false}
   pl.mv={fx:pl.x,fz:pl.z,tx:ok?nx:pl.gx,tz:-(ok?nr:pl.gr),t:0,d:leap?.36:.13,h:leap?1.25:.42};if(ok){pl.gx=nx;pl.gr=nr}(leap?S.leap:S.hop)()}
 function land(){const row=rows[pl.gr];if(pl.gr>pl.maxr){add((pl.gr-pl.maxr)*SET.step);pl.maxr=pl.gr}
+  /* halfway through these long levels: a chai break */
+  if(pl.gr>=L/2&&pl.half!==rows){pl.half=rows;if(lives<SET.lives){lives++;hud();say('Halfway! Chai, +1 life',pl.x,1.9,pl.z)}else say('Halfway there!',pl.x,1.9,pl.z);S.up()}
   if(row.pw==='on'&&!pl.inv){pl.push=row.pd*8;die(row.paper?'paper':'zap');return}
   const c=row.cards[pl.gx];if(c){world.remove(c);delete row.cards[pl.gx];cards++;add(SET.card);say('+'+SET.card,pl.x,1.3,pl.z);S.card()}
   if(pl.gr>=L){phase='wait';after={t:.7,f:()=>levelDone(['Village cleared!','City cleared!','Call center cleared!'][zone],[cards?'Your phone is ringing.':'Next up: the train.','It is starting to rain. Next up: the monsoon.','The scam computers are behind that door.'][zone],[startCall,startFlood,startSneak][zone],['station','storm','servers'][zone])};S.up()}}
@@ -1242,8 +1244,10 @@ Object.assign(M,{goatCap:()=>[...M.goat(),[.36,.66,0,.32,.14,.32,'#ff8ac2'],[.36
  goatBox:()=>[...M.goat(),[.36,.6,0,.28,.06,.28,'#c8202f'],[.2,.56,0,.06,.05,.1,'#c8202f'],[.12,.48,.03,.06,.12,.04,'#c8202f']],
  fallz:()=>[[-1.3,0,-.5,.5,4.4,.5,'#6e6a72'],[1.3,0,-.5,.5,4.4,.5,'#6e6a72'],[0,4.1,-.3,3.4,.7,1.2,'#8d8790'],[-.9,4.8,-.4,1.2,.4,.9,'#6e6a72'],[.8,4.8,-.4,1.4,.6,.9,'#7a7580'],[0,4.78,.1,1.9,.1,.7,'#5cc3f0'],[-1.2,5.2,-.4,.7,.25,.6,'#5fae3a'],[1.3,5.4,-.4,.6,.25,.6,'#5fae3a'],[0,0,-.95,2.4,4.2,.3,'#8d8790']],
  cbox:()=>[[0,0,0,1.3,.95,1,'#c89a5a'],[0,.95,0,1.32,.04,.16,'#e8d3ae'],[.66,.45,.2,.02,.12,.16,K],[.66,.45,-.2,.02,.12,.16,K]]});
+/* the highest surface big enough to stand on, so chimneys and poles do not count */
+const topOf=k=>Math.max(...M[k]().filter(q=>q[3]>.5&&q[5]>.35).map(q=>q[1]+q[4]));
 const ACT={
- station:{set(g,X,Z,at){g.bag=at('towerB',X,Z,.8);g.y0=1.35},go(g,t,X,Z){const o=g.goat;if(t<3.1){o.position.set(X,g.y0+Math.abs(Math.sin(t*4))*.14,Z);o.rotation.y=-.5;if(t>1&&!g.a1){g.a1=1;maa(o,'All aboooard!')}}
+ station:{set(g,X,Z,at){g.bag=at('towerB',X,Z,.8);g.y0=.8*topOf('towerB')},go(g,t,X,Z){const o=g.goat;if(t<3.1){o.position.set(X,g.y0+Math.abs(Math.sin(t*4))*.14,Z);o.rotation.y=-.5;if(t>1&&!g.a1){g.a1=1;maa(o,'All aboooard!')}}
    else{const u=cl((t-3.1)/1.1,0,1);o.position.set(X+(X*.55-X)*u,g.y0+(g.roofH-g.y0)*u+Math.sin(u*Math.PI)*2.4+(u>=1?Math.abs(Math.sin(t*7))*.3:0),Z+(-13-Z)*u);o.scale.setScalar(1.4+.7*u);o.rotation.y=u<1?.9:-.4+Math.sin(t*2)*.3;if(u>=1&&!g.a2){g.a2=1;S.crash();puff(o.position.x,g.roofH,-13,10,[0xffffff,0xe8d3ae]);maa(o)}}}},
  pool:{set(g,X,Z,at){at('fallz',X,Z-.4,1.05);g.goat.geometry=mesh('goatCap').geometry;g.pud=g.flat(3.6,2.6,X,Z+.5,0x5cc3f0,.06);g.sheet=bx(1.9,4.3,.1,new THREE.MeshLambertMaterial({color:0x9fe2ff,transparent:true,opacity:.42}));g.sheet.position.set(X,2.4,Z+.02);world.add(g.sheet);const d=at('duckF',X-1.3,Z+1.2,1.3);g.dk=d},
    go(g,t,X,Z,dt){const o=g.goat,sh=t%5>4.1;o.position.set(X,Math.abs(Math.sin(t*(sh?26:5)))*(sh?.07:.16),Z+.45);o.rotation.y=-.75+(sh?Math.sin(t*40)*.22:Math.sin(t*1.8)*.7);o.rotation.z=sh?Math.sin(t*38)*.1:Math.sin(t*6)*.05;g.sheet.scale.x=1+Math.sin(t*17)*.03;g.dk.position.y=.08+Math.sin(t*3)*.05;
@@ -1260,13 +1264,13 @@ const ACT={
    else{const u=cl((t-2.9)/1.1,0,1),tx=pl.x+(g.pt?1:1.7),tz=pl.z+(g.pt?.5:-3.4);if(t<2.9){o.position.y=Math.sin((t-2.5)/.4*Math.PI)*.9;o.rotation.z=0;if(!g.a2){g.a2=1;maa(o,'MAAA?!')}}else{o.position.set(X+(tx-X)*u,u<1?Math.abs(Math.sin(t*17))*.25:0,Z+(tz-Z)*u);o.rotation.y=u<1?Math.PI:Math.PI*.9;o.rotation.z=u>=1?Math.sin(t*42)*.05:0;if(u>=1&&!g.a3){g.a3=1;say('You go first.',tx,2.2,tz)}}}}},
  airport:{set(){},go(g,t,X,Z,dt){const o=g.goat,b=g.run,run=t<3.95;o.scale.setScalar(1.8);if(run){o.position.set(b.position.x-2.5+cl((t-2.6)/1.3,0,1)*.9,Math.abs(Math.sin(t*13))*.35,b.position.z+.1);o.rotation.y=0;o.rotation.z=Math.sin(t*13)*.1;if(t>1&&!g.a1){g.a1=1;maa(o)}}else{o.position.set(b.position.x-1.35,0,b.position.z+.1);o.rotation.y=0;chew(o);if(!g.a2){g.a2=1;say('CHOMP! My pants!',b.position.x-1,4,b.position.z);S.clack();const pt=mesh('cloth');pt.position.set(0,0,0);o.add(pt)}const v=(t-3.95)%1.7;b.position.y=v<.5?Math.sin(v/.5*Math.PI)*1.1:0}}}};
 M.cloth=()=>[[.58,.4,0,.12,.24,.26,'#6b2a7a'],[.59,.46,0,.1,.06,.27,'#ffc21a']];
-function vista(v,next){const [bg,raga]=VIEW[v],g=stage('vista',bg,{raga,heat:.3,next});g.v=v;$('bar').hidden=$('pads').hidden=true;const {at,flat,board}=g;const pt0=innerWidth/innerHeight<.8;pl.x=pt0?-1.9:-3.9;pl.z=pt0?-1:.2;pl.m.scale.setScalar(1.45);pl.m.rotation.set(0,-.12,0);g.pt=pt0;g.X=pt0?1.3:5.3;g.Z=pt0?-3.4:-6;g.goat=at('goat',g.X,g.Z,1.5,-.6);g.roofH=4.6;g.rkH=2.6;ACT[v].set(g,g.X,g.Z,at);
+function vista(v,next){const [bg,raga]=VIEW[v],g=stage('vista',bg,{raga,heat:.3,next});g.v=v;$('bar').hidden=$('pads').hidden=true;const {at,flat,board}=g;const pt0=innerWidth/innerHeight<.8;pl.x=pt0?-1.9:-3.9;pl.z=pt0?-1:.2;pl.m.scale.setScalar(1.45);pl.m.rotation.set(0,-.12,0);g.pt=pt0;g.X=pt0?1.3:5.3;g.Z=pt0?-3.4:-6;g.goat=at('goat',g.X,g.Z,1.5,-.6);g.roofH=.1+2*topOf('engine');g.rkH=1.6*topOf('rickB');ACT[v].set(g,g.X,g.Z,at);
   const roadCars=(z,ks,sp)=>{g.cars=ks.map((k,i)=>({o:at(k,0,z,1.7,i%2?Math.PI:0),x:i*13,s:(i%2?-1:1)*sp*rnd(.8,1.2),z:z+(i%2?-1.6:1.4)}))},fog=(a,b)=>{scene.fog=new THREE.Fog(bg,a,b)};
   const skyline=(z,n=15)=>{for(let i=0;i<n;i++)at('block'+i%4,(i-(n-1)/2)*5+rnd(-1,1),z-rnd(0,9),rnd(2.6,5.4))};
   if(v==='station'){flat(160,120,0,-40,0xd9a35b);fog(26,95);const p=[];for(let x=-50;x<50;x+=1.4)p.push([x,0,0,.6,.1,3.6,'#5d4335']);for(const z of [-1.1,1.1])p.push([0,.1,z,100,.14,.14,'#d5d9de']);const t=new THREE.Mesh(build(p),mat);t.position.z=-13;world.add(t);
     g.tr=new THREE.Group();['engine','coachA','coachB','coachC','coachD','coachA'].forEach((k,i)=>{const c=mesh(k);c.position.x=-5.75*i;g.tr.add(c)});g.tr.scale.setScalar(2);g.tr.position.set(-34,.1,-13);world.add(g.tr);board('Station',-9.5,.1,-9.4,1.7,1);at('signal',-4.6,-9.6,2.2);for(let i=0;i<9;i++)at(pick(['tree','hut','tree']),-26+i*6.5,-24-rnd(0,10),2.4);skyline(-62,17)}
   if(v==='pool'){flat(160,120,0,-40,0xf3e2bd);fog(40,120);at('slide',2,-24,1.25);board('Water park',-9,.1,-13,2,1);for(const x of [-14,-10,13,17])at('tree',x,-17,3);for(const [x,z] of [[9,-9],[13,-7]])at('umb',x,z,2);for(let i=0;i<5;i++)at(['swA','swB','swC','swD','swA'][i],-5+i*3.4,-11.4,1.6,0,.7);skyline(-66,15)}
-  if(v==='city'){flat(160,120,0,-40,0xb8afbd);fog(34,110);flat(160,9,0,-12,0x4a4658,.04);skyline(-24,13);skyline(-46,15);roadCars(-12,['bus','rick','car','truck','pullA','rickB','car','bus'],9);board('Delhi',-9.5,.1,-8.8,1.4,1)}
+  if(v==='city'){flat(160,120,0,-40,0xb8afbd);fog(34,110);flat(160,9,0,-12,0x4a4658,.04);skyline(-24,13);skyline(-46,15);roadCars(-12,['bus','car','truck','car','bus','truck','car','bus'],9);board('Delhi',-9.5,.1,-8.8,1.4,1)}
   if(v==='storm'){flat(160,120,0,-40,0x6d6a78);fog(30,100);skyline(-26,13);skyline(-46,15);g.cl=[];for(let i=0;i<13;i++)g.cl.push([at('cloud',(i-6)*7,-24-i%3*7,1.7,0,15+i%4*1.6),rnd(.5,1.2)]);const m=g.rain=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,1.6,.05),gm(0xbcd3e6),260);m.frustumCulled=false;world.add(m);g.drops=Array.from({length:260},()=>[rnd(-30,30),rnd(0,16),rnd(-34,-8),rnd(18,28)]);
     g.bolt=new THREE.Group();for(let i=0;i<9;i++)g.bolt.add(new THREE.Mesh(ARC,gm(0xffffff)));g.bolt.visible=false;world.add(g.bolt);flat(160,5,0,-10,0x3e92c9,.05)}
   if(v==='tower'){flat(160,120,0,-60,0x7fa84a);fog(60,190);flat(160,30,0,-16,0x7a5a34,.05);for(let i=0;i<7;i++){const k=pick(['car','matt','tub','crateF','rick']);(g.fl=g.fl||[]).push(at(k,-18+i*6,-10-rnd(0,11),2,rnd(-.4,.4),FLOAT[k][1]*2))}at('hq',5,-68,.95);{const q=[];for(let x=-60;x<60;x+=1.6)q.push([x,.5,0,.7,.12,3.4,'#5d4335']);for(const z of [-1,1])q.push([0,.62,z,120,.14,.14,'#d5d9de']);q.push([0,0,0,120,.5,4.4,'#8a7b70']);const t=new THREE.Mesh(build(q),mat);t.position.z=-34;world.add(t);g.tr=new THREE.Group();['engine','coachA','coachB','coachC','coachD','coachA'].forEach((k,i)=>{const c=mesh(k);c.position.x=-5.75*i;g.tr.add(c)});g.tr.scale.setScalar(1.9);g.tr.position.set(-34,.6,-34);world.add(g.tr)}board('Noida',5,3.4,-63.6,2.8);skyline(-88,17);const s=bx(7,7,.2,gm(0xffe9a8));s.position.set(-24,20,-110);world.add(s)}
