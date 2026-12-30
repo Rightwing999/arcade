@@ -1,6 +1,6 @@
 // ---------- Drawing, input and panels ----------
 const $=i=>document.getElementById(i),cv=$('c'),X=cv.getContext('2d');
-let W=0,H=0,DPR=1;const cam={x:700,y:300,z:2};let ranges=false,sel=null,ask=null,speed=1,mode='title',days=14,mute=false,uiT=0,last=0,acc=0,saveT=0,slow=false;
+let W=0,H=0,DPR=1;const cam={x:700,y:300,z:2};let ranges=false,cover=false,sel=null,ask=null,speed=1,mode='title',days=14,mute=false,uiT=0,last=0,acc=0,saveT=0,slow=false;
 const RATES=[0,.5,2,6,20],parts=[],SAVE='strait-convoy-save';
 const img=new Image();let mapOK=false;img.onload=()=>mapOK=true;img.src='map.jpg';
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -40,6 +40,8 @@ const ring=(o,r,c,dash=[])=>{X.setLineDash(dash);X.strokeStyle=c;X.lineWidth=1.5
 function drawRanges(){const E=lookouts(),lay=(i,fill,line,dash)=>{X.beginPath();for(const e of E)if(e[i]>0){const x=sx(e[0].x),y=sy(e[0].y),q=e[i]*cam.z;X.moveTo(x+q,y);X.arc(x,y,q,0,7)}if(fill){X.fillStyle=fill;X.fill()}X.strokeStyle=line;X.lineWidth=1.2;X.setLineDash(dash);X.stroke();X.setLineDash([])};
  X.beginPath();for(const u of[...G.ships.filter(isWar),...G.air]){const q=(u.cls?(u.sm?150:u.es?45:u.ram?10:0):u.aam?60:0)*cam.z;if(q){const x=sx(u.x),y=sy(u.y);X.moveTo(x+q,y);X.arc(x,y,q,0,7)}}X.strokeStyle='#7dffc8a0';X.lineWidth=1.6;X.stroke();
  lay(1,null,'#a9d8ff70',[6,6]);lay(2,'#6fc3ff38','#8fd0ffcc',[]);lay(3,'#ffb0202e','#ffc45ccc',[3,4])}
+// every missile defence at once. Overlaps get stronger, so weak spots and gaps stand out.
+function drawCover(){const S=shields();for(const p of[0,1])for(const c of S){const x=sx(c.x),y=sy(c.y),q=(p?c.low:c.max)*cam.z;if(!q||!inV(x,y,q))continue;X.beginPath();X.arc(x,y,q,0,7);if(p){X.fillStyle=c.pac?'#c9a2ff38':'#3dffa830';X.fill();X.strokeStyle=c.pac?'#d9bfff':'#7dffc8';X.lineWidth=1.8;X.stroke()}else{X.strokeStyle='#7dffc866';X.lineWidth=1.2;X.setLineDash([8,8]);X.stroke();X.setLineDash([])}}}
 const nightA=()=>{const h=(G.t/60)%24;return h<5||h>19.5?1:h<7?(7-h)/2:h>17.5?(h-17.5)/2:0};
 function draw(now){
  X.setTransform(DPR,0,0,DPR,0,0);X.fillStyle='#1f5c78';X.fillRect(0,0,W,H);const z=cam.z;
@@ -48,6 +50,7 @@ function draw(now){
   X.setTransform(DPR*z,0,0,DPR*z,DPR*sx(0),DPR*sy(0));X.strokeStyle='#f0e4c4';X.lineWidth=.08+1/z;X.stroke(coastP);X.restore()}
  const n=nightA();
  if(n>0){X.fillStyle=`rgba(4,14,34,${n*.5})`;X.fillRect(0,0,W,H);X.globalCompositeOperation='lighter';for(const[a,b,r]of CITY){const p=LL(a,b),x=sx(p.x),y=sy(p.y),R=r*z*.8;if(!inV(x,y,R))continue;const g=X.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(255,196,110,${n*.6})`);g.addColorStop(1,'rgba(255,170,80,0)');X.fillStyle=g;X.fillRect(x-R,y-R,R*2,R*2)}X.globalCompositeOperation='source-over'}
+ if(cover&&mode==='play')drawCover();
  if(ranges&&mode==='play')drawRanges();
  // shipping lanes
  X.lineWidth=2;for(const L of[LANE_IN,LANE_OUT]){X.strokeStyle='#ff9ccb80';X.setLineDash([10,8]);X.beginPath();L.forEach((p,i)=>i?X.lineTo(sx(p.x),sy(p.y)):X.moveTo(sx(p.x),sy(p.y)));X.stroke()}X.setLineDash([]);
@@ -158,7 +161,7 @@ function ui(){if(!G||mode!=='play')return;const el=G.t-360,h=Math.floor(G.t/60)%
  $('cl').textContent=`Day ${Math.floor(el/1440)+1} of ${G.days}`;$('ck').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
  $('cfn').textContent=Math.round(G.conf)+'%';const ci=$('cfb').firstChild;ci.style.width=G.conf+'%';ci.style.background=G.conf<40?'var(--red)':'';
  $('oil').textContent=G.bbl.toFixed(1)+'M bbl';$('mis').textContent=Object.values(G.fired).reduce((a,b)=>a+b,0);$('cst').textContent=money(G.cost)+' / '+money(G.ecost);
- put('spd',['Pause','Slow','1×','3×','10×'].map((t,i)=>btn('sp'+i,t,speed===i?'on':'')).join('')+btn('hold',G.hold?'Release tankers':'Hold tankers','wide'+(G.hold?' hot':''))+btn('roe',G.roe==='tight'?'ID before firing':'Fire at unknowns','wide'+(G.roe==='tight'?'':' hot'))+btn('auto',G.auto?'Auto air: on':'Auto air: off','wide'+(G.auto?' on':''))+btn('strike',G.strike?'Auto strike: on':'Auto strike: off','wide'+(G.strike?' on':''))+btn('rng',ranges?'Hide ranges':'Show ranges','wide'+(ranges?' on':''))+btn('tgt','Targets','wide'+(sel==='tgt'?' on':''))+btn('loss','Losses','wide'+(sel==='loss'?' on':''))+btn('snd',mute?'Sound: off':'Sound','wide'+(sel==='snd'?' on':''))+btn('menu','Menu'));
+ put('spd',['Pause','Slow','1×','3×','10×'].map((t,i)=>btn('sp'+i,t,speed===i?'on':'')).join('')+btn('hold',G.hold?'Release tankers':'Hold tankers','wide'+(G.hold?' hot':''))+btn('roe',G.roe==='tight'?'ID before firing':'Fire at unknowns','wide'+(G.roe==='tight'?'':' hot'))+btn('auto',G.auto?'Auto air: on':'Auto air: off','wide'+(G.auto?' on':''))+btn('strike',G.strike?'Auto strike: on':'Auto strike: off','wide'+(G.strike?' on':''))+btn('cov',cover?'Hide defences':'Missile defences','wide'+(cover?' on':''))+btn('rng',ranges?'Hide ranges':'Show ranges','wide'+(ranges?' on':''))+btn('tgt','Targets','wide'+(sel==='tgt'?' on':''))+btn('loss','Losses','wide'+(sel==='loss'?' on':''))+btn('snd',mute?'Sound: off':'Sound','wide'+(sel==='snd'?' on':''))+btn('menu','Menu'));
  const U=s=>btn('sel:'+s.id,`${esc(s.name.replace(/^(USS|USCGC) /,''))}<span${s.fail?' class="ff"':''}>${s.fail?FAIL[s.fail.k]:esc(isWar(s)&&!CLS[s.cls].big?ordT(s):CLS[s.cls].n)}</span>${bar(s.air?s.hp/CLS[s.cls].hp:Math.min(s.hp/CLS[s.cls].hp,lowAmmo(s)))}`,'u'+(sel===s.id?' on':''));
  const us=G.ships.filter(s=>s.side==='US'),al=G.ships.filter(s=>isWar(s)&&s.side!=='US');
  put('fleet',btn('air',`Air operations<span>${G.air.filter(a=>a.side==='US').length} up, ${G.pats.length} standing patrol${G.pats.length===1?'':'s'}</span>`,'u airb'+(sel==='air'?' on':''))+'<h3>US ships</h3>'+us.map(U).join('')+'<h3>Air bases</h3>'+G.bases.map(b=>btn('sel:'+b.id,`${b.name.replace(' Air Base','')}<span>Runway ${Math.round(b.rwy)}%</span>${bar(b.rwy/100)}`,'u'+(sel===b.id?' on':''))).join('')+(G.air.length?'<h3>In the air</h3>'+G.air.filter(a=>a.side==='US').map(a=>btn('sel:'+a.id,`${AIR[a.ty].n}<span>${a.ord.k==='rtb'?'Returning':'Fuel for '+(a.fuel/60).toFixed(1)+' h'}</span>${bar(a.fuel/AIR[a.ty].end)}`,'u'+(sel===a.id?' on':''))).join(''):'')+'<h3>Allies</h3>'+al.map(U).join('')+G.due.map(d=>`<p style="margin:4px 2px">${esc(d.name)} arrives in ${Math.max(1,Math.round((d.t-G.t)/60))} h</p>`).join(''));
@@ -166,7 +169,7 @@ function ui(){if(!G||mode!=='play')return;const el=G.t-360,h=Math.floor(G.t/60)%
  put('log',G.log.slice(-14).reverse().map((l,i)=>`<div class="${l.c}" data-a="look:${l.x??''}:${l.y??''}"><time>${lt(l.t)}</time>${esc(l.m)}</div>`).join(''));
  const ap=['air','snd','loss','tgt'].includes(sel),s=ap?null:byId(sel);if(sel&&!s&&!ap)sel=null;$('sel').hidden=!s&&!ap;$('ui').classList.toggle('selopen',!!s||ap);if(s||ap)put('sel',btn('desel','×','x','aria-label="Close"')+(sel==='air'?airPanel():sel==='tgt'?targets():sel==='loss'?`<h2>Losses</h2>${lossT()}`:ap?sndPanel():panel(s)));
  put('req',G.req.slice(0,1).map(q=>{const a=byId(q.ship),b=byId(q.tgt);return a&&b?`<div><p><b>${esc(a.name)}</b> wants to leave its patrol to check ${contact(b)} ${Math.round(D(a,b))} km away.${G.req.length>1?` ${G.req.length-1} more waiting.`:''}</p>${btn('req:'+q.id+':1','Approve','hot')}${btn('req:'+q.id+':0','Stay')}${btn('look:'+b.x+':'+b.y,'Show')}</div>`:''}).join(''));$('req').hidden=!G.req.length;
- $('key').hidden=!ranges;
+ $('key').hidden=!ranges&&!cover;$('key').className='hud'+(ranges?' kr':'')+(cover?' kc':'');
  $('ask').hidden=!ask;if(ask)$('ask').firstElementChild.textContent=ask.msg}
 const tog=(k,t)=>btn('sset:'+k,`${t}: ${SND[k]?'on':'off'}`,SND[k]?'on':'');
 const sndPanel=()=>`<h2>Sound</h2><div class="row">${tog('music','Music')}</div><div class="row">${tog('voice','Voice warnings')}</div><div class="row">${tog('fx','Effects')}</div><div class="row">${btn('mute',mute?'Turn all sound on':'Turn all sound off')}</div>`;
@@ -240,6 +243,7 @@ function act(a){const[k,x,y]=a.split(':'),s=byId(sel);
  else if(k==='req')answer(+x,y==='1');
  else if(k==='dev')G.dev=G.dev==='ask'?'auto':'ask';
  else if(k==='rng')ranges=!ranges;
+ else if(k==='cov')cover=!cover;
  else if(k==='strike'){G.strike=!G.strike;say(G.strike?'Auto strike on. Aircraft and Tomahawks will hit known launchers. Bases are left for you to order.':'Auto strike off. Aircraft already sent will finish.','say')}
  else if(k==='tgt'){sel=sel==='tgt'?null:'tgt';ask=null}
  else if(k==='pick'){sel=+x;const o=byId(+x);if(o){cam.x=o.x;cam.y=o.y;clampCam()}}
@@ -307,7 +311,7 @@ const up=e=>{if(P.delete(e.pointerId)&&e.type==='pointerup'&&moved<=7&&!P.size&&
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(mode==='play'&&byId(sel))tap(e.clientX,e.clientY)});
 function zoomAt(x,y,f){const a=wx(x),b=wy(y);cam.z=clamp(cam.z*f,minZ(),70);cam.x=a-(x-W/2)/cam.z;cam.y=b-(y-H/2)/cam.z;clampCam()}
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0014))},{passive:false});
-let lastSp=2;addEventListener('keydown',e=>{if(mode!=='play'||e.ctrlKey||e.metaKey)return;const k=e.key;if(k===' '){e.preventDefault();if(speed){lastSp=speed;speed=0}else speed=lastSp}else if(k>='1'&&k<='4')speed=+k;else if(k==='Escape'){if(ask)ask=null;else sel=null}else if(k==='h'||k==='H')act('hold');else if(k==='a'||k==='A')act('air');else if(k==='r'||k==='R')act('rng');else if(k==='m'||k==='M')act('mute');else return;ui()});
+let lastSp=2;addEventListener('keydown',e=>{if(mode!=='play'||e.ctrlKey||e.metaKey)return;const k=e.key;if(k===' '){e.preventDefault();if(speed){lastSp=speed;speed=0}else speed=lastSp}else if(k>='1'&&k<='4')speed=+k;else if(k==='Escape'){if(ask)ask=null;else sel=null}else if(k==='h'||k==='H')act('hold');else if(k==='a'||k==='A')act('air');else if(k==='r'||k==='R')act('rng');else if(k==='d'||k==='D')act('cov');else if(k==='m'||k==='M')act('mute');else return;ui()});
 
 // ---------- Save, screens, loop ----------
 function save(){if(!G||G.over||mode!=='play')return;try{localStorage.setItem(SAVE,JSON.stringify(G))}catch{}}

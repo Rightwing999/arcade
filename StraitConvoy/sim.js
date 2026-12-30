@@ -367,6 +367,11 @@ function defend(dt){
 // ---------- Once a minute ----------
 // [unit, spotting range, identify range, range for finding land launchers, aircraft type]
 function lookouts(){const eyes=[];for(const s of G.ships)if(isWar(s))eyes.push(s.fail?.k==='radar'?[s,14,6,0]:[s,CLS[s.cls].len>100?48:30,13,0]);for(const a of G.air){const c=AIR[a.ty];eyes.push([a,c.see,c.idr,c.rec||0,c])}for(const b of G.bases)eyes.push([b,60,8,0]);for(const t of G.sats)if(t.until&&G.t>=t.from)eyes.push([t,SATR,SATR,SATR,{sat:1}]);return eyes}
+// Missile defence cover right now, using the same limits as defend(): low = against sea-skimming missiles, max = against high targets.
+// Ships with faulty weapons or empty magazines give none. Patriots protect bases and cities on land.
+function shields(){const o=[];for(const s of G.ships){if(!isWar(s)||s.ord.k==='leave'||s.fail?.k==='weapons'||s.fail?.k==='radar')continue;const ok=lowAmmo(s)>.2;
+  const low=ok&&s.sm?(aewNear(s)?90:36):ok&&s.es?32:s.ram?10:0,max=ok&&s.sm?150:ok&&s.es?45:s.ram?10:0;if(low)o.push({x:s.x,y:s.y,low,max,id:s.id})}
+ for(const b of G.bases)if(b.pac>0&&b.ad>35)o.push({x:b.x,y:b.y,low:WPN.pac.r,max:0,pac:1,id:b.id});return o}
 function sense(){
  const eyes=lookouts();
  for(const s of G.ships){if(!CLS[s.cls].small)continue;s.seen=0;for(const e of eyes){const d=D(e[0],s);if(CLS[s.cls].sub){if(d<(e[4]?(e[4].helo?13:0):CLS[e[0].cls]?.len>100&&!e[0].fail?13:0)&&R()<.25){s.seen=1;s.sn=G.t;if(!s.ided){s.ided=1;vo('sub');say(`Enemy submarine found ${where(s)}.`,'bad',s)}}else if(G.t-(s.sn??-99)<25)s.seen=1;continue}
