@@ -1,7 +1,7 @@
 // ---------- Unit data ----------
 // Launcher cell totals, missile ranges and readiness rates marked "real" were looked up; the split of missile
 // types in each load-out, hit chances and unit costs are game estimates.
-const VERSION='0.1.4';
+const VERSION='0.1.5';
 const L0=49.3,B1=28.9,KX=100,KY=110.8,MW=1100,MH=664.8;
 const LL=(lon,lat)=>({x:(lon-L0)*KX,y:(B1-lat)*KY});
 
@@ -46,6 +46,8 @@ const AIR={
  mh60:{n:'MH-60 Seahawk',s:'Mine spotting, boats',spd:250,end:200,rate:.65,fl:1,hf:4,see:45,idr:16,sig:1,len:20,mine:9,helo:1},
  ah1:{n:'AH-1Z Viper',s:'Gunship, boats',spd:270,end:170,rate:.65,fl:2,hf:8,see:35,idr:14,sig:1,len:18,helo:1},
  ah64:{n:'AH-64 Apache',s:'Gunship, boats',spd:270,end:170,rate:.65,fl:2,hf:8,see:35,idr:14,sig:1,len:18,helo:1},
+ b1:{n:'B-1B Lancer',s:'Heavy bomber, 24 large bombs',spd:930,end:900,rate:1,fl:1,bomb:24,see:80,idr:20,sig:1.2,len:45,heavy:1,dm:40},
+ b2:{n:'B-2 Spirit',s:'Stealth bomber, breaks bunkers',spd:900,end:900,rate:1,fl:1,bomb:16,see:80,idr:20,sig:.08,len:52,heavy:1,dm:75},
  raid:{n:'Special ops helicopters',s:'Assault team',spd:270,end:330,rate:1,fl:2,see:30,idr:10,sig:.5,len:20,helo:1},
  raf:{n:'Rafale',s:'Allied strike',spd:900,end:230,rate:.6,fl:2,aam:4,bomb:3,see:80,idr:22,sig:.8,len:15}
 };
@@ -64,6 +66,9 @@ const WPN={
  gun:{n:'Main gun',r:13,v:48,cost:.01,pk:{ascm:.06,drone:.26,bm:0,ac:.2}},
  aam:{n:'AMRAAM',r:60,v:65,cost:1.1,pk:{ascm:.5,drone:.85,bm:0,ac:.8}},
  pac:{n:'Patriot',r:45,v:75,cost:4,pk:{ascm:.75,drone:.85,bm:.72,ac:.8}},
+ th:{n:'THAAD',r:200,v:160,cost:13,pk:{ascm:0,drone:0,bm:.82,ac:0}},
+ nas:{n:'NASAMS',r:28,v:50,cost:1.1,pk:{ascm:.65,drone:.82,bm:0,ac:.7}},
+ cr:{n:'C-RAM',r:4,v:60,cost:.02,pk:{ascm:.3,drone:.55,bm:.03,ac:.3}},
  tl:{n:'Tomahawk',r:1300,v:14.7,cost:2},
  bomb:{n:'Guided bomb',r:26,v:14,cost:.04},
  mk:{n:'Mk 54 torpedo',r:12,v:1.4,cost:1.4},
@@ -72,9 +77,13 @@ const WPN={
 const SITE={
  coast:{n:'Coastal missile battery',hp:120,r:120},
  truck:{n:'Mobile missile launcher',hp:35,r:200},
- drone:{n:'Drone launch site',hp:80,r:900},
- bm:{n:'Ballistic missile launcher',hp:45,r:700},
+ drone:{n:'Mobile drone launcher',hp:80,r:900},
+ bm:{n:'Mobile ballistic launcher',hp:45,r:700},
  sam:{n:'Air defence battery',hp:70,r:75},
+ radar:{n:'Early warning radar',hp:45},
+ fact:{n:'Weapons factory',hp:260},
+ supp:{n:'Support site',hp:110},
+ gov:{n:'Government building',hp:120},
  depot:{n:'Iranian base',hp:500}
 };
 const NAVY={US:'United States',UK:'United Kingdom',FR:'France',IL:'Israel',UAE:'UAE',KSA:'Saudi Arabia'};
@@ -101,7 +110,7 @@ const OLD_NAMES={'USS Resolve':'USS Abraham Lincoln','USS Peleliu Ridge':'USS Tr
 const VOICE={"missile":[0.0,3.119],"barrage":[3.419,3.455],"ballistic":[7.174,1.986],"drones":[9.461,1.289],"unknown":[11.05,2.109],"unkair":[13.459,3.499],"boats":[17.258,1.534],"torpedo":[19.091,2.81],"warship":[22.201,1.626],"sub":[24.127,1.873],"mine":[26.301,1.098],"hit":[27.699,2.639],"thit":[30.638,1.45],"sunk":[32.388,2.884],"base":[35.572,1.94],"hijack":[37.812,3.829],"boarding":[41.942,1.823],"away":[44.064,2.279],"assault":[46.643,1.846],"jackpot":[48.789,2.413],"failed":[51.502,1.528],"ransom":[53.33,3.178],"friendly":[56.808,2.559],"low":[59.667,1.449]};
 // People aboard, approximate. Used for the losses screen.
 const CREW={cvn:5000,lha:2200,cg:330,ddg:320,lcs:75,wpc:24,t45:190,fremm:145,saar:70,bay:37,sand:34,vlcc:24,suez:23,afra:22,dhow:6};
-const ACREW={f18:1,f35:1,f22:1,f16:1,ea18:2,e2:5,e3:18,mh60:4,ah1:2,ah64:2,raf:1,raid:4};
+const ACREW={b1:4,b2:2,f18:1,f35:1,f22:1,f16:1,ea18:2,e2:5,e3:18,mh60:4,ah1:2,ah64:2,raf:1,raid:4};
 // Iranian bases at approximate real locations. role: n navy boats, m missiles, d drones, h headquarters. def = own air defences 1 to 3.
 // known = on the map from the start; the rest have to be found. town = civilians live close by.
 const IRBASES=[
@@ -112,8 +121,8 @@ const IRBASES=[
  {n:'Lar Air Base',lo:54.38,la:27.67,role:'d',def:1,known:1,town:1},
  {n:'Abu Musa Island Garrison',lo:55.03,la:25.875,role:'n',def:2,known:1},
  {n:'Asaluyeh Naval Station',lo:52.68,la:27.5,role:'n',def:2,known:1,town:1},
- {n:'Qeshm Tunnel Base',lo:55.85,la:26.8,role:'m',def:2},
- {n:'Haji Abad Missile Base',lo:55.9,la:28.3,role:'m',def:3},
+ {n:'Qeshm Tunnel Base',hard:1,lo:55.85,la:26.8,role:'m',def:2},
+ {n:'Haji Abad Missile Base',hard:1,lo:55.9,la:28.3,role:'m',def:3},
  {n:'Minab Missile Base',lo:57.2,la:27.1,role:'m',def:2},
  {n:'Sirik Boat Station',lo:57.12,la:26.52,role:'n',def:1},
  {n:'Bandar Lengeh Boat Station',lo:54.9,la:26.62,role:'n',def:1,town:1},
@@ -128,5 +137,18 @@ const CIVIL=[
  {n:'Jebel Ali Water Plant',t:'water',lo:55.1,la:25.05,side:'G'},{n:'Fujairah Water Plant',t:'water',lo:56.34,la:25.29,side:'G'},{n:'Jubail Water Plant',t:'water',lo:49.8,la:26.9,side:'G'},
  {n:'Ruwais Refinery',t:'refinery',lo:52.73,la:24.12,side:'G'},{n:'Ras Tanura Refinery',t:'refinery',lo:50.1,la:26.7,side:'G'},{n:'Ras Laffan Gas Plant',t:'refinery',lo:51.53,la:25.9,side:'G'},{n:'Fujairah Oil Storage',t:'refinery',lo:56.33,la:25.18,side:'G'},
  {n:'Ministry of Defence, Abu Dhabi',t:'gov',lo:54.42,la:24.41,side:'G'},{n:'Ministry of Defence, Doha',t:'gov',lo:51.46,la:25.31,side:'G'},{n:'Ministry of Defence, Manama',t:'gov',lo:50.56,la:26.19,side:'G'},{n:'Ministry of Defence, Muscat',t:'gov',lo:58.38,la:23.56,side:'G'},
- {n:'Bandar Abbas Airport',t:'airport',lo:56.37,la:27.21,side:'I'},{n:'Kish Airport',t:'airport',lo:53.98,la:26.53,side:'I'},{n:'Hormozgan Provincial Government',t:'gov',lo:56.27,la:27.19,side:'I'},{n:'Bandar Abbas Refinery',t:'refinery',lo:56.06,la:27.15,side:'I'},{n:'Qeshm Water Plant',t:'water',lo:56.25,la:26.95,side:'I'}];
+ {n:'Bandar Abbas Airport',t:'airport',lo:56.37,la:27.21,side:'I'},{n:'Kish Airport',t:'airport',lo:53.98,la:26.53,side:'I'},{n:'Bandar Abbas Refinery',t:'refinery',lo:56.06,la:27.15,side:'I'},{n:'Qeshm Water Plant',t:'water',lo:56.25,la:26.95,side:'I'}];
 const CT={airport:'Airport',water:'Drinking water plant',refinery:'Refinery and fuel plant',gov:'Government building'};
+// Friendly land-based air defence. w = weapon carried, n = interceptors. Positions are approximate.
+const LTYPE={th:{n:'THAAD battery',s:'Stops ballistic missiles high up, over a huge area. Useless against drones and cruise missiles.',max:48,crew:90},pac:{n:'Patriot battery',s:'Stops ballistic missiles, cruise missiles and drones.',max:48,crew:80},nas:{n:'NASAMS battery',s:'Good against drones and cruise missiles.',max:36,crew:40},cr:{n:'C-RAM guns',s:'Last-ditch guns that guard one spot.',max:400,crew:15}};
+const LANDDEF=[['th','Abu Dhabi','UAE',54.75,24.3],['th','Al Udeid','United States',51.2,25.05],
+ ['pac','Al Udeid','United States',51.4,25.15],['pac','Al Dhafra','United States',54.45,24.3],['pac','Isa','United States',50.6,25.98],['pac','Dubai','UAE',55.42,25.12],['pac','Fujairah','UAE',56.3,25.12],['pac','Doha','Qatar',51.45,25.35],['pac','Dhahran','Saudi Arabia',50.05,26.35],
+ ['nas','Muscat','Oman',58.3,23.55],['nas','Khasab','Oman',56.24,26.12],['nas','Ruwais','UAE',52.75,24.08],
+ ['cr','Al Udeid','United States',51.3,25.1],['cr','Al Dhafra','United States',54.55,24.24],['cr','Isa','United States',50.58,25.9],['cr','Fujairah port','United States',56.34,25.17]];
+const RADARS=[['Bandar Abbas',56.6,27.35],['Qeshm',55.6,26.72],['Jask',57.6,25.85],['Bandar Lengeh',54.6,26.75],['Sirik',57.2,26.65],['Asaluyeh',52.9,27.5],['Haji Abad',55.7,28.1]];
+// Iran's war industry and support. Killing these slows how fast mobile launchers are replaced. Positions and names are invented.
+// use: missile and drone factories, repair yards (faster rebuilds), fuel depots (trucks move more often), ammo dumps (missile stock)
+const INDUSTRY=[['fact','Darab Missile Works','missile',54.55,28.6],['fact','Jiroft Missile Works','missile',57.75,28.6],['fact','Kahnuj Drone Factory','drone',57.7,27.95],['fact','Lamerd Drone Factory','drone',53.2,27.35,1],
+ ['supp','Rudan Repair Yard','repair',57.2,27.45],['supp','Bastak Repair Yard','repair',54.35,27.2],['supp','Khamir Fuel Depot','fuel',55.6,27.0],['supp','Hajiabad Road Fuel Depot','fuel',56.3,27.8],['supp','Minab Fuel Depot','fuel',57.05,27.0],['supp','Lar Ammunition Dump','ammo',54.1,27.8],['supp','Fin Ammunition Dump','ammo',55.95,27.6],['supp','Bashagard Ammunition Dump','ammo',57.9,26.75]];
+const USE={missile:'Builds anti-ship and ballistic missile launchers.',drone:'Builds attack drones and their launchers.',repair:'Speeds up every launcher rebuild.',fuel:'Keeps missile trucks moving. Without fuel they come out to fire less often.',ammo:'Holds missiles and drones. Destroying it burns part of the stockpile.'};
+const GOVB=[['Hormozgan Provincial Government',56.27,27.185],['Defence Ministry Office, Bandar Abbas',56.24,27.21],['Ports Authority, Bandar Abbas',56.21,27.17],['Governor\'s Office, Qeshm',56.27,26.95],['Communications Ministry Station, Lar',54.32,27.69],['Governor\'s Office, Jask',57.77,25.66]];
