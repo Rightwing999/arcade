@@ -1,7 +1,7 @@
 // ---------- Unit data ----------
 // Launcher cell totals, missile ranges and readiness rates marked "real" were looked up; the split of missile
 // types in each load-out, hit chances and unit costs are game estimates.
-const VERSION='0.1.5';
+const VERSION='0.1.6';
 const L0=49.3,B1=28.9,KX=100,KY=110.8,MW=1100,MH=664.8;
 const LL=(lon,lat)=>({x:(lon-L0)*KX,y:(B1-lat)*KY});
 
