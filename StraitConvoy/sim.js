@@ -403,7 +403,7 @@ function lookouts(){const eyes=[];for(const s of G.ships)if(isWar(s))eyes.push(s
 // Missile defence cover right now, using the same limits as defend(): low = against sea-skimming missiles, max = against high targets.
 // Ships with faulty weapons or empty magazines give none. Patriots protect bases and cities on land.
 function shields(){const o=[];for(const s of G.ships){if(!isWar(s)||s.ord.k==='leave'||s.fail?.k==='weapons'||s.fail?.k==='radar')continue;const ok=lowAmmo(s)>.2;
-  const low=ok&&s.sm?(aewNear(s)?90:36):ok&&s.es?32:s.ram?10:0,max=ok&&s.sm?150:ok&&s.es?45:s.ram?10:0;if(low)o.push({x:s.x,y:s.y,low,max,id:s.id})}
+  const low=ok&&s.sm?(aewNear(s)?90:36):ok&&s.es?32:s.ram?10:0,max=ok&&s.sm?150:ok&&s.es?45:s.ram?10:0;if(low)o.push({x:s.x,y:s.y,low,max,id:s.id,inner:[ok&&s.es?WPN.es.r:0,s.ram?WPN.ram.r:0].filter(Boolean)})}
  for(const L of G.land)if(L[L.w]>0&&!L.dst&&L.hp>=35)o.push(L.w==='th'?{x:L.x,y:L.y,low:0,max:200,th:1,id:L.id}:{x:L.x,y:L.y,low:L.w==='pac'?38:WPN[L.w].r,max:0,pac:1,id:L.id});return o}
 function sense(){
  const eyes=lookouts();
