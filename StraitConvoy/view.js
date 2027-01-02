@@ -35,17 +35,17 @@ function drawPlane(ty,L,col){const c=AIR[ty];X.scale(L,L);X.fillStyle=col;X.stro
 const shipPx=c=>Math.max(CLS[c].len/1000*cam.z,(CLS[c].small?10:c==='vlcc'||c==='suez'||c==='afra'?11:17)+CLS[c].len/333*25),airPx=c=>Math.max(AIR[c].len/1000*cam.z,AIR[c].helo?13:16);
 const inV=(x,y,m=40)=>x>-m&&y>-m&&x<W+m&&y<H+m;
 function lbl(t,x,y,s,c='#fff',a='center',w=600){X.font=`${w} ${s}px Barlow,sans-serif`;X.textAlign=a;X.lineJoin='round';X.lineWidth=3;X.strokeStyle='#07202cb0';X.strokeText(t,x,y);X.fillStyle=c;X.fillText(t,x,y)}
-// one circle per weapon a ship carries, full or empty. Phalanx is left out on purpose: it only swipes at the last second.
+// three circles at most: long-range missiles, short-range missiles, and close-in guns (or the main gun on ships without them).
 // at = where the label goes: t top, b bottom, l left, r right
 const armsOf=s=>{const c=CLS[s.cls],us=s.side==='US';return[
- {k:'sm',n:us?'SM-2 / SM-6':'Long-range missiles',r:WPN.sm.r,c:'#7dffc8',at:'tb'},{k:'es',n:us?'ESSM':'Short-range missiles',r:WPN.es.r,c:'#c8ff8a',at:'b'},
- {k:'gun',n:'Main gun',r:c.len>140?22:13,c:'#ffe08a',at:'l',d:[3,4]},{k:'ram',n:us&&c.mine?'SeaRAM':'RAM',r:WPN.ram.r,c:'#ffb37a',at:'r'}].filter(w=>c[w.k]>0).map(w=>({...w,left:s[w.k],off:s.fail?.k==='weapons'}))};
+ {k:'sm',n:'Long-range missiles',r:c.lr,c:'#7dffc8',at:'tb'},{k:'es',n:'Short-range missiles',r:c.sr,c:'#c8ff8a',at:'b'},
+ c.ciws?{k:'ciws',n:us?'Phalanx':'Close-in guns',r:2,c:'#ffb37a',at:'r'}:{k:'gun',n:'Main gun',r:c.len>140?22:13,c:'#ffe08a',at:'l',d:[3,4]}].filter(w=>c[w.k]>0).map(w=>({...w,left:w.k==='ciws'?1:s[w.k],off:s.fail?.k==='weapons'}))};
 function drawArms(s){const x=sx(s.x),y=sy(s.y);for(const w of armsOf(s)){const dead=w.left<=0||w.off,q=w.r*cam.z,c=dead?'#b9b9b9':w.c,t=w.n+(w.off?', offline':w.left<=0?', empty':'');ring(s,w.r,c+(dead?'99':'dd'),dead?[2,7]:w.d||[]);
-  if(w.at.includes('t'))lbl(t,x,y-q-6,13,c);if(w.at.includes('b'))lbl(t,x,y+q+15,13,c);if(w.at==='l')lbl(t,x-q-5,y+4,13,c,'right');if(w.at==='r')lbl(t,x+q+5,y+4,13,c,'left')}}
+  if(q<24)continue;if(w.at.includes('t'))lbl(t,x,y-q-6,13,c);if(w.at.includes('b'))lbl(t,x,y+q+15,13,c);if(w.at==='l')lbl(t,x-q-5,y+4,13,c,'right');if(w.at==='r')lbl(t,x+q+5,y+4,13,c,'left')}}
 const ring=(o,r,c,dash=[])=>{X.setLineDash(dash);X.strokeStyle=c;X.lineWidth=1.5;X.beginPath();X.arc(sx(o.x),sy(o.y),r*cam.z,0,7);X.stroke();X.setLineDash([])};
 // spotting (blue outline), identify (blue fill) and land-target search (amber) for every friendly unit. One path per layer, so overlaps don't stack up.
 function drawRanges(){const E=lookouts(),lay=(i,fill,line,dash)=>{X.beginPath();for(const e of E)if(e[i]>0){const x=sx(e[0].x),y=sy(e[0].y),q=e[i]*cam.z;X.moveTo(x+q,y);X.arc(x,y,q,0,7)}if(fill){X.fillStyle=fill;X.fill()}X.strokeStyle=line;X.lineWidth=1.2;X.setLineDash(dash);X.stroke();X.setLineDash([])};
- X.beginPath();for(const u of[...G.ships.filter(isWar),...G.air])for(const R of u.cls?armsOf(u).filter(w=>w.k!=='gun'&&w.left>0&&!w.off).map(w=>w.r):u.aam?[60]:[]){const q=R*cam.z,x=sx(u.x),y=sy(u.y);X.moveTo(x+q,y);X.arc(x,y,q,0,7)}X.strokeStyle='#7dffc8a0';X.lineWidth=1.6;X.stroke();
+ X.beginPath();for(const u of[...G.ships.filter(isWar),...G.air])for(const R of u.cls?armsOf(u).filter(w=>w.k!=='gun'&&w.k!=='ciws'&&w.left>0&&!w.off).map(w=>w.r):u.aam?[60]:[]){const q=R*cam.z,x=sx(u.x),y=sy(u.y);X.moveTo(x+q,y);X.arc(x,y,q,0,7)}X.strokeStyle='#7dffc8a0';X.lineWidth=1.6;X.stroke();
  lay(1,null,'#a9d8ff70',[6,6]);lay(2,'#6fc3ff38','#8fd0ffcc',[]);lay(3,'#ffb0202e','#ffc45ccc',[3,4])}
 // heat map of how dangerous each area is for a fighter, from the enemy air defences found so far
 const thC=document.createElement('canvas');thC.width=RW;thC.height=RH;
@@ -54,7 +54,7 @@ function drawThreat(now){if(now-thT>900){thT=now;const m=mapRisk(),g=thC.getCont
  for(const q of G.sites)if(q.k==='radar'&&q.known)ring(q,130,'#ffffff70',[2,7])}
 // every missile defence at once. Overlaps get stronger, so weak spots and gaps stand out.
 function drawCover(){const S=shields();for(const p of[0,1])for(const c of S){const x=sx(c.x),y=sy(c.y),q=(p?c.low:c.max)*cam.z;if(!q||!inV(x,y,q))continue;X.beginPath();X.arc(x,y,q,0,7);if(c.th){X.fillStyle='#8f7bff14';X.fill();X.strokeStyle='#b9a8ff';X.lineWidth=2;X.setLineDash([14,7]);X.stroke();X.setLineDash([])}else if(p){X.fillStyle=c.pac?'#c9a2ff38':'#3dffa830';X.fill();X.strokeStyle=c.pac?'#d9bfff':'#7dffc8';X.lineWidth=1.8;X.stroke()}else{X.strokeStyle='#7dffc866';X.lineWidth=1.2;X.setLineDash([8,8]);X.stroke();X.setLineDash([])}}
- for(const c of S)for(const R of c.inner||[]){X.beginPath();X.arc(sx(c.x),sy(c.y),R*cam.z,0,7);X.strokeStyle=R===WPN.es.r?'#c8ff8a':'#ffb37a';X.lineWidth=1.4;X.stroke()}}
+ for(const c of S)for(const R of c.inner||[]){X.beginPath();X.arc(sx(c.x),sy(c.y),R*cam.z,0,7);X.strokeStyle='#c8ff8a';X.lineWidth=1.4;X.stroke()}}
 const nightA=()=>{const h=(G.t/60)%24;return h<5||h>19.5?1:h<7?(7-h)/2:h>17.5?(h-17.5)/2:0};
 function draw(now){
  X.setTransform(DPR,0,0,DPR,0,0);X.fillStyle='#1f5c78';X.fillRect(0,0,W,H);const z=cam.z;
@@ -233,8 +233,8 @@ function panel(s){
  if(isTank(s))return`<h2>${esc(s.name)}</h2><p>${c.n} (${c.c}), ${c.len} m. ${s.ph==='in'?'Going to '+TERMINALS[s.term].n+' to load.':s.ph==='load'?'Loading, '+Math.ceil(s.lt/60)+' h left.':s.ph==='out'?'Loaded, heading out.':'Turned around.'}${s.fail?' Engine failure, '+Math.ceil((s.fail.t-G.t)/60)+' h to fix.':''}</p>`+kv({Hull:Math.round(s.hp/c.hp*100)+'%',Capacity:c.bbl+'M barrels',Escort:escorted(s)?'Yes':'None nearby'})+`<div class="row">${btn('esc','Send nearest free escort')}${btn('stop',s.stop||s.held?'Resume':'Stop here')}</div>`;
  const us=s.side==='US';let h=`<h2>${esc(s.name)}</h2><p>${c.n}, ${c.c}. ${us?'':NAVY[s.side]+'. '}${esc(ordT(s))}.</p>`;
  if(s.air)h+=hangar(s);
- h+=kv({Hull:Math.round(s.hp/c.hp*100)+'%',[us?'SM-2 / SM-6':'Long-range missiles']:c.sm?s.sm+'/'+c.sm:null,[us?'ESSM':'Short-range missiles']:c.es?s.es+'/'+c.es:null,'RAM / SeaRAM':c.ram?s.ram+'/'+c.ram:null,Tomahawk:c.tl?s.tl+'/'+c.tl:null,'Gun rounds':c.gun?s.gun:null,Phalanx:c.ciws?(us?c.ciws:null):null,Speed:c.kn+' knots',Trust:us?null:Math.round(G.trust[s.side])+'%'});
- const D0=s.ord.k==='leave';h+=us?`<div class="row">${btn('o:move','Move','',D0?'disabled':'')}${btn('o:escort','Escort')}${btn('o:hold','Stop')}</div>${c.big?'':`<div class="row">${btn('o:patrol','Patrol an area')}</div><div class="row">${btn('dev',G.dev==='ask'?'Leaving patrol: ask me first':'Leaving patrol: go without asking')}</div>`}<div class="row">${c.gun||c.ram?btn('rearm','Rearm at nearest port'):''}${!c.big&&!c.board&&!c.mine&&!D0?btn('swap',`Swap for fresh ship (${G.reserve})`,'',G.reserve?'':'disabled'):''}</div>`:`<div class="row">${btn('o:escort','Ask to escort a tanker')}${btn('o:move','Ask to move')}</div>`;
+ h+=kv({Hull:Math.round(s.hp/c.hp*100)+'%','Long-range missiles':c.sm?`${s.sm}/${c.sm}, ${c.lr} km`:null,'Short-range missiles':c.es?`${s.es}/${c.es}, ${c.sr} km`:null,Tomahawk:c.tl?s.tl+'/'+c.tl:null,'Main gun rounds':c.gun?s.gun:null,[us?'Phalanx guns':'Close-in guns']:c.ciws||null,Speed:c.kn+' knots',Trust:us?null:Math.round(G.trust[s.side])+'%'});
+ const D0=s.ord.k==='leave';h+=us?`<div class="row">${btn('o:move','Move','',D0?'disabled':'')}${btn('o:escort','Escort')}${btn('o:hold','Stop')}</div>${c.big?'':`<div class="row">${btn('o:patrol','Patrol an area')}</div><div class="row">${btn('dev',G.dev==='ask'?'Leaving patrol: ask me first':'Leaving patrol: go without asking')}</div>`}<div class="row">${c.gun||c.es?btn('rearm','Rearm at nearest port'):''}${!c.big&&!c.board&&!c.mine&&!D0?btn('swap',`Swap for fresh ship (${G.reserve})`,'',G.reserve?'':'disabled'):''}</div>`:`<div class="row">${btn('o:escort','Ask to escort a tanker')}${btn('o:move','Ask to move')}</div>`;
  return h}
 
 // ---------- Orders ----------

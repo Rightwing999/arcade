@@ -1,23 +1,23 @@
 // ---------- Unit data ----------
 // Launcher cell totals, missile ranges and readiness rates marked "real" were looked up; the split of missile
 // types in each load-out, hit chances and unit costs are game estimates.
-const VERSION='0.1.7';
+const VERSION='0.1.8';
 const L0=49.3,B1=28.9,KX=100,KY=110.8,MW=1100,MH=664.8;
 const LL=(lon,lat)=>({x:(lon-L0)*KX,y:(B1-lat)*KY});
 
-// len in metres. sm = long-range SAM, es = short-range SAM, ram = Rolling Airframe / SeaRAM, tl = Tomahawk, gun = main gun rounds
+// len in metres. sm = long-range missiles and lr their reach in km, es = all short-range missiles (ESSM, RAM, SeaRAM) and sr their reach, tl = Tomahawk, gun = main gun rounds
 const CLS={
- cvn:{n:'Aircraft carrier',c:'Nimitz class',len:333,kn:30,hp:320,sm:0,es:16,ram:42,gun:0,tl:0,ciws:3,big:1},
- lha:{n:'Amphibious assault ship',c:'America class',len:257,kn:22,hp:240,sm:0,es:16,ram:42,gun:0,tl:0,ciws:2,big:1},
- cg:{n:'Cruiser',c:'Ticonderoga class, 122 cells',len:173,kn:32,hp:130,sm:82,es:32,ram:0,gun:600,tl:32,ciws:2,cells:122},
- ddg:{n:'Destroyer',c:'Arleigh Burke Flight IIA, 96 cells',len:155,kn:31,hp:120,sm:60,es:32,ram:0,gun:600,tl:28,ciws:1,cells:96},
- lcs:{n:'Littoral combat ship',c:'Independence class, mine hunter',len:128,kn:38,hp:70,sm:0,es:0,ram:11,gun:400,tl:0,ciws:0,mine:14},
- wpc:{n:'Boarding cutter',c:'Sentinel class',len:47,kn:28,hp:30,sm:0,es:0,ram:0,gun:300,tl:0,ciws:0,board:1},
- t45:{n:'Destroyer',c:'Type 45, 48 cells',len:152,kn:30,hp:115,sm:48,es:0,ram:0,gun:500,tl:0,ciws:2,cells:48},
- fremm:{n:'Frigate',c:'FREMM DA, 32 cells',len:142,kn:27,hp:105,sm:32,es:0,ram:0,gun:500,tl:0,ciws:1,cells:32},
- saar:{n:'Corvette',c:"Sa'ar 6 class",len:90,kn:26,hp:65,sm:16,es:40,ram:0,gun:400,tl:0,ciws:0},
- bay:{n:'Corvette',c:'Baynunah class',len:72,kn:32,hp:50,sm:0,es:8,ram:21,gun:400,tl:0,ciws:0},
- sand:{n:'Minehunter',c:'Sandown class',len:53,kn:13,hp:35,sm:0,es:0,ram:0,gun:200,tl:0,ciws:0,mine:12},
+ cvn:{n:'Aircraft carrier',c:'Nimitz class',len:333,kn:30,hp:320,sm:0,es:58,sr:50,gun:0,tl:0,ciws:3,big:1},
+ lha:{n:'Amphibious assault ship',c:'America class',len:257,kn:22,hp:240,sm:0,es:58,sr:50,gun:0,tl:0,ciws:2,big:1},
+ cg:{n:'Cruiser',c:'Ticonderoga class, 122 cells',len:173,kn:32,hp:130,sm:82,lr:165,es:32,sr:50,gun:600,tl:32,ciws:2,cells:122},
+ ddg:{n:'Destroyer',c:'Arleigh Burke Flight IIA, 96 cells',len:155,kn:31,hp:120,sm:60,lr:165,es:32,sr:50,gun:600,tl:28,ciws:1,cells:96},
+ lcs:{n:'Littoral combat ship',c:'Independence class, mine hunter',len:128,kn:38,hp:70,sm:0,es:11,sr:10,gun:400,tl:0,ciws:0,mine:14},
+ wpc:{n:'Boarding cutter',c:'Sentinel class',len:47,kn:28,hp:30,sm:0,es:0,gun:300,tl:0,ciws:0,board:1},
+ t45:{n:'Destroyer',c:'Type 45, 48 cells',len:152,kn:30,hp:115,sm:48,lr:120,es:0,gun:500,tl:0,ciws:2,cells:48},
+ fremm:{n:'Frigate',c:'FREMM DA, 32 cells',len:142,kn:27,hp:105,sm:32,lr:120,es:0,gun:500,tl:0,ciws:1,cells:32},
+ saar:{n:'Corvette',c:"Sa'ar 6 class",len:90,kn:26,hp:65,sm:16,lr:70,es:40,sr:50,gun:400,tl:0,ciws:0},
+ bay:{n:'Corvette',c:'Baynunah class',len:72,kn:32,hp:50,sm:0,es:29,sr:50,gun:400,tl:0,ciws:0},
+ sand:{n:'Minehunter',c:'Sandown class',len:53,kn:13,hp:35,sm:0,es:0,gun:200,tl:0,ciws:0,mine:12},
  vlcc:{n:'Supertanker',c:'VLCC',len:333,kn:14,hp:130,bbl:2},
  suez:{n:'Tanker',c:'Suezmax',len:274,kn:14,hp:100,bbl:1},
  afra:{n:'Tanker',c:'Aframax',len:245,kn:14,hp:85,bbl:.7},
@@ -60,9 +60,8 @@ const THR={
 };
 // Friendly weapons. r km, v km/min, cost $M, pk by threat
 const WPN={
- sm:{n:'SM-2 / SM-6',r:150,v:62,cost:2.6,pk:{ascm:.7,drone:.86,bm:.5,ac:.8}},
- es:{n:'ESSM',r:45,v:50,cost:1.6,pk:{ascm:.65,drone:.8,bm:.12,ac:.7}},
- ram:{n:'RAM / SeaRAM',r:10,v:40,cost:1,pk:{ascm:.65,drone:.7,bm:0,ac:.6}},
+ sm:{n:'Long-range missile',r:165,v:62,cost:2.6,pk:{ascm:.7,drone:.86,bm:.5,ac:.8}},
+ es:{n:'Short-range missile',r:50,v:50,cost:1.6,pk:{ascm:.65,drone:.8,bm:.12,ac:.7}},
  gun:{n:'Main gun',r:13,v:48,cost:.01,pk:{ascm:.06,drone:.26,bm:0,ac:.2}},
  aam:{n:'AMRAAM',r:60,v:65,cost:1.1,pk:{ascm:.5,drone:.85,bm:0,ac:.8}},
  pac:{n:'Patriot',r:45,v:75,cost:4,pk:{ascm:.75,drone:.85,bm:.72,ac:.8}},

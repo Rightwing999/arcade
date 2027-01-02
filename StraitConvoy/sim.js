@@ -34,7 +34,7 @@ const isIran=(x,y)=>{if(!isLand(x,y))return false;const lo=L0+x/KX,la=B1-y/KY;re
 
 // ---------- Setup ----------
 const nid=()=>++G.nid;
-function mkShip(cls,side,name,p,o={}){const c=CLS[cls],s={id:nid(),cls,side,name,x:p.x,y:p.y,h:o.h??-1.57,path:[],hp:c.hp,sm:c.sm||0,es:c.es||0,ram:c.ram||0,gun:c.gun||0,tl:c.tl||0,am:c.am||0,ord:{k:'hold'},cd:0,...o};G.ships.push(s);return s}
+function mkShip(cls,side,name,p,o={}){const c=CLS[cls],s={id:nid(),cls,side,name,x:p.x,y:p.y,h:o.h??-1.57,path:[],hp:c.hp,sm:c.sm||0,es:c.es||0,gun:c.gun||0,tl:c.tl||0,am:c.am||0,ord:{k:'hold'},cd:0,...o};G.ships.push(s);return s}
 const mkHang=o=>Object.fromEntries(Object.entries(o).map(([k,n])=>[k,{n,air:0,tur:[],mx:null}]));
 function mkSite(k,p,name){const s={id:nid(),k,name:name||SITE[k].n,x:p.x,y:p.y,hp:SITE[k].hp,known:0,cd:0};G.sites.push(s);return s}
 function landSpot(near,a,b){for(let i=0;i<300;i++){const g=rnd(0,6.283),r=rnd(a,b),x=near.x+Math.cos(g)*r,y=near.y+Math.sin(g)*r;if(x>5&&y>5&&x<MW-5&&y<MH-5&&isIran(x,y)&&COAST[cell(x,y)]<14)return{x,y}}return{x:near.x,y:near.y}}
@@ -243,7 +243,7 @@ function assault(a,t,dt){const k=t.taken;if(!a.rt){vo('assault');say(`The team i
  else{const c=Math.min(k.crew,R()<.6?ri(1,4):0),d=R()<.45?ri(1,3):0;k.crew-=c;k.fail++;k.ask=Math.round(k.ask*1.4);G.lost.crew+=c;G.lost.team+=d;tally('civ','Merchant crew killed',c);tally('mil','Special operators killed',d);conf(-4-c);vo('failed');say(`The assault on ${t.name} failed. ${c?c+' crew killed. ':''}${d?d+' of the team killed.':'The team got out with wounded.'} Iran now wants $${k.ask}M.`,'bad',t)}}
 // ---------- Enemy ships firing their own weapons ----------
 function shipFire(s,t){const c=CLS[s.cls],k=c.w;s.am--;s.ided=1;s.fc=G.t+(k==='torp'?3:1.5);G.ecost+=THR[k].cost;G.thr.push({id:nid(),k,x:s.x,y:s.y,tk:'s',tid:t.id,d:D(s,t),inb:0,wait:0,h:Math.atan2(t.y-s.y,t.x-s.x),ided:1,ox:s.x,oy:s.y,ok:1});fx(k==='torp'?'splash':'launch',s.x,s.y);vo(k==='torp'?'torpedo':'missile');say(`${c.n} ${where(s)} fired ${k==='torp'?'a torpedo':'a missile'} at ${t.name}.`,'bad',s)}
-const lowAmmo=s=>{const c=CLS[s.cls],m=c.sm*2+c.es;return m>0?(s.sm*2+s.es)/m:c.ram?s.ram/c.ram:1};
+const lowAmmo=s=>{const c=CLS[s.cls],m=c.sm*2+c.es;return m>0?(s.sm*2+s.es)/m:1};
 function askAlly(s,o){const n=NAVY[s.side];if(lowAmmo(s)<.22){say(`${s.name}: We're at minimum weapons and can't take that on.`,'say',s);return false}
  if(s.ord.k==='port'){say(`${s.name}: We're heading in to rearm.`,'say',s);return false}orderShip(s,o);s.asked=G.t+720;say(`${s.name} (${n}): On our way.`,'say',s);return true}
 // a sister ship that is not already here, on its way or lost
@@ -257,7 +257,7 @@ function addIndustry(){G.build={truck:0,drone:0,bm:0};for(const[k,n,u,lo,la,t]of
 const mkCiv=()=>CIVIL.map((c,i)=>({cv:1,id:-1-i,name:c.n,t:c.t,side:c.side,hp:100,...LL(c.lo,c.la)}));
 function realNames(g){g.civ||=mkCiv();g.off||=mkOff();g.pats||=[];g.susp||=[];g.orig||=[];g.loss||=newLoss();g.sats||=newSats();g.req||=[];g.dev||='ask';g.tdue||=[];g.teams??=2;g.nShip??=g.t+900;g.nHij??=g.t+700;g.stock.corv??=3;g.stock.sub??=4;g.lost.crew??=0;g.lost.team??=0;if(!g.build){const o=G;G=g;addIndustry();G=o;g.civ=g.civ.filter(c=>!(c.side==='I'&&c.t==='gov'))}
  if(!g.land){g.land=[];const o=G;G=g;addLand();G=o}
- if(!g.sites.some(q=>q.role)){g.sites=g.sites.filter(q=>q.k!=='depot');const o=G;G=g;addBases();G=o}for(const q of g.ships){q.am??=CLS[q.cls].am||0;if(q.cls==='lha'&&!q.air.raid)q.air.raid={n:4,air:0,tur:[],mx:null}}if(g.auto===undefined){g.auto=true;g.std=1}for(const q of[...g.ships,...g.due])q.name=OLD_NAMES[q.name]||q.name;for(const l of g.log)for(const k in OLD_NAMES)l.m=l.m.split(k).join(OLD_NAMES[k]);return g}
+ if(!g.sites.some(q=>q.role)){g.sites=g.sites.filter(q=>q.k!=='depot');const o=G;G=g;addBases();G=o}for(const q of g.ships){if(q.ram!==undefined){q.es=Math.min(CLS[q.cls].es||0,q.es+q.ram);delete q.ram}q.am??=CLS[q.cls].am||0;if(q.cls==='lha'&&!q.air.raid)q.air.raid={n:4,air:0,tur:[],mx:null}}if(g.auto===undefined){g.auto=true;g.std=1}for(const q of[...g.ships,...g.due])q.name=OLD_NAMES[q.name]||q.name;for(const l of g.log)for(const k in OLD_NAMES)l.m=l.m.split(k).join(OLD_NAMES[k]);return g}
 function swap(s){if(!G.reserve)return;G.reserve--;const big=36*60+rnd(0,24*60),late=R()<.3?rnd(6,18)*60:0;const at=G.t+big+late;
  G.due.push({t:at,cls:s.cls,side:s.side,name:freshName(s)||s.name});
  s.ord={k:'leave'};s.path=route(s,LANE_OUT[LANE_OUT.length-1]);say(`${s.name} is heading home. A fresh ship arrives in about ${Math.round((big+late)/60)} hours${late?', delayed by rough conditions':''}.`,'say',s)}
@@ -297,7 +297,7 @@ function stepShip(s,dt){const c=CLS[s.cls];let kn=c.kn*(s.hp<c.hp*.4?.55:1);s.mv
    else if(d<st)s.path=[];else if(s.re<=0||!s.path.length){s.path=route(s,t);s.re=rnd(6,12)}
    // boarding
    if(c.board&&t.side==='IR'&&t.ided&&!CLS[t.cls].arm&&d<1.2){s.bt=(s.bt||0)+dt;t.path=[];if(s.bt>15){t.gone=1;s.bt=0;tally('foe',CLS[t.cls].n+' captured');conf(1);say(`${s.name} boarded and captured a ${CLS[t.cls].n.toLowerCase()}.`,'good',s)}}else s.bt=0}}
- if(o.k==='port'&&!s.path.length&&D(s,nearSea(PORTS[o.port]))<4){o.rt=(o.rt||0)+dt;if(o.rt>14*60){s.sm=c.sm;s.es=c.es;s.ram=c.ram;s.gun=c.gun;s.tl=c.tl;s.lowv=0;s.fail=null;s.hp=Math.min(c.hp,s.hp+c.hp*.4);s.ord={k:'hold'};s.asked=0;say(`${s.name} has rearmed at ${PORTS[o.port].n}.`,'good',s)}return}
+ if(o.k==='port'&&!s.path.length&&D(s,nearSea(PORTS[o.port]))<4){o.rt=(o.rt||0)+dt;if(o.rt>14*60){s.sm=c.sm;s.es=c.es;s.gun=c.gun;s.tl=c.tl;s.lowv=0;s.fail=null;s.hp=Math.min(c.hp,s.hp+c.hp*.4);s.ord={k:'hold'};s.asked=0;say(`${s.name} has rearmed at ${PORTS[o.port].n}.`,'good',s)}return}
  if(o.k==='leave'&&!s.path.length){s.gone=1;return}
  if(o.k==='patrol'){kn*=.55;if(!s.path.length&&!(s.pw>G.t)){s.pw=G.t+rnd(10,40);const g=rnd(0,6.28),d=o.r*Math.sqrt(R()),p={x:o.x+Math.cos(g)*d,y:o.y+Math.sin(g)*d};if(SEA[cell(p.x,p.y)]&&COAST[cell(p.x,p.y)]>1)s.path=route(s,p)}}
  if(s.path.length){s.mv=1;follow(s,dt,kn)}else if(o.k==='move')s.ord={k:'hold'};
@@ -378,12 +378,12 @@ function defend(dt){
   T.map((t,i)=>[t,i]).sort((a,b)=>a[0].d/THR[a[0].k].spd-b[0].d/THR[b[0].k].spd).forEach(([t,i])=>{
    if(!mayShoot(t))return;const need=t.k==='drone'?1:2;if((t.inb||0)>=need)return;
    let best=null,bs=1e9;
-   for(const s of G.ships){if(!isWar(s)||s.ord.k==='leave'&&s.side!=='US')continue;const d=D(s,t);if(d>150)continue;const own=t.tid===s.id,c=CLS[s.cls];
+   for(const s of G.ships){if(!isWar(s)||s.ord.k==='leave'&&s.side!=='US')continue;const d=D(s,t),own=t.tid===s.id,c=CLS[s.cls],lr=s.sm&&d<c.lr,sr=s.es&&d<c.sr;
     if((s.ch||0)>G.t)continue;
-    const hz=t.k==='bm'?150:t.k==='ascm'?(aew[i]?90:36):(aew[i]?110:46);if(d>hz)continue;
+    const hz=t.k==='bm'?999:t.k==='ascm'?(aew[i]?90:36):(aew[i]?110:46);if(d>hz)continue;
     const wf=s.fail?.k==='weapons'||s.fail?.k==='radar'&&!own,spare=!wf&&(own||lowAmmo(s)>.2);let w=null;
-    if(t.k==='drone'){if(s.gun>=10&&d<WPN.gun.r)w='gun';else if(!wf&&s.ram&&d<WPN.ram.r&&t.d<8)w='ram';else if(spare){if(s.es&&d<45)w='es';else if(s.sm)w='sm'}}
-    else{if(!wf&&s.ram&&d<WPN.ram.r&&t.k==='ascm')w='ram';else if(spare){if(s.es&&d<32&&t.k==='ascm')w='es';else if(s.sm)w='sm'}if(!w&&s.gun>=10&&d<8&&t.k==='ascm')w='gun'}
+    if(t.k==='drone'){if(s.gun>=10&&d<WPN.gun.r)w='gun';else if(spare){if(sr)w='es';else if(lr)w='sm'}}
+    else{if(spare){if(sr&&d<32&&t.k==='ascm')w='es';else if(lr)w='sm'}if(!w&&s.gun>=10&&d<8&&t.k==='ascm')w='gun'}
     if(!w)continue;const sc=d+(own?-40:0)+(w==='sm'?12:0)+(s.side!=='US'&&!own?6:0);if(sc<bs){bs=sc;best={s,w,d}}}
    for(const a of G.air){if(!a.aam||t.k==='bm')continue;const d=D(a,t);if(d<55&&d*.8<bs){bs=d*.8;best={s:a,w:'aam',d}}}
    for(const L of G.land){const w=L.w,q=WPN[w];if(!(L[w]>0)||L.dst||L.hp<35||!q.pk[t.k]||(L.ch||0)>G.t)continue;const d=D(L,t),sc=d*.45;if(d<(w==='pac'&&t.k!=='bm'?38:q.r)&&sc<bs){bs=sc;best={s:L,w,d}}}
@@ -391,19 +391,19 @@ function defend(dt){
    if(!best)return;const{s,w,d}=best;s[w]-=w==='gun'?10:w==='cr'?Math.min(20,s[w]):1;s.ch=G.t+(w==='gun'?.2:.1);
    if(w==='gun')G.cost+=.01;else if(s.side==='US'||s.pac!==undefined||s.ld)spend(w);else{G.fired[w]=(G.fired[w]||0)+1;G.cost+=WPN[w].cost}
    t.inb=(t.inb||0)+1;G.shots.push({w,x:s.x,y:s.y,k:'thr',tid:t.id,t0:G.t,t1:G.t+Math.max(.12,d/(WPN[w].v+THR[t.k].spd))});if(w!=='gun')fx('launch',s.x,s.y)})}
- // ships open fire on their own at confirmed enemy boats: guns first, ESSM if a boat is still closing out of gun range
+ // ships open fire on their own at confirmed enemy boats: guns first, short-range missiles if a boat is still closing out of gun range
  for(const s of G.ships){if(!CLS[s.cls].small)continue;if(!((s.side==='IR'&&s.ided)||s.shoot||(G.roe==='free'&&!s.ided&&s.seen)))continue;
   if(CLS[s.cls].sub){for(const w of G.ships)if(s.seen&&isWar(w)&&CLS[w.cls].len>100&&!(w.fail?.k==='weapons')&&(w.gc||0)<=G.t&&D(w,s)<12){w.gc=G.t+5;spend('mk');G.shots.push({w:'mk',x:w.x,y:w.y,k:'ship',tid:s.id,t0:G.t,t1:G.t+D(w,s)/1.4});break}continue}
   for(const w of G.ships)if(isWar(w)&&w.gun>=5&&w.fail?.k!=='weapons'&&(w.gc||0)<=G.t&&D(w,s)<(CLS[w.cls].len>140?22:13)){if(CLS[w.cls].board&&w.ord.tgt===s.id&&s.cls!=='boat')continue;w.gun-=5;w.gc=G.t+.8;G.cost+=.005;G.shots.push({w:'gun',x:w.x,y:w.y,k:'ship',tid:s.id,t0:G.t,t1:G.t+D(w,s)/48});s.eng=G.t;break}
-  if(CLS[s.cls].arm&&s.ided&&s.side==='IR'&&!(G.t-(s.eng||-9)<1.5))for(const w of G.ships)if(isWar(w)&&w.es>0&&w.fail?.k!=='weapons'&&lowAmmo(w)>.2&&(w.gc||0)<=G.t&&D(w,s)<35){w.es--;w.gc=G.t+.5;s.eng=G.t;spend('es');G.shots.push({w:'es',x:w.x,y:w.y,k:'ship',tid:s.id,t0:G.t,t1:G.t+D(w,s)/50});fx('launch',w.x,w.y);break}}
+  if(CLS[s.cls].arm&&s.ided&&s.side==='IR'&&!(G.t-(s.eng||-9)<1.5))for(const w of G.ships)if(isWar(w)&&w.es>0&&w.fail?.k!=='weapons'&&lowAmmo(w)>.2&&(w.gc||0)<=G.t&&D(w,s)<Math.min(35,CLS[w.cls].sr)){w.es--;w.gc=G.t+.5;s.eng=G.t;spend('es');G.shots.push({w:'es',x:w.x,y:w.y,k:'ship',tid:s.id,t0:G.t,t1:G.t+D(w,s)/50});fx('launch',w.x,w.y);break}}
 }
 // ---------- Once a minute ----------
 // [unit, spotting range, identify range, range for finding land launchers, aircraft type]
 function lookouts(){const eyes=[];for(const s of G.ships)if(isWar(s))eyes.push(s.fail?.k==='radar'?[s,14,6,0]:[s,CLS[s.cls].len>100?48:30,13,0]);for(const a of G.air){const c=AIR[a.ty];eyes.push([a,c.see,c.idr,c.rec||0,c])}for(const b of G.bases)eyes.push([b,60,8,0]);for(const t of G.sats)if(t.until&&G.t>=t.from)eyes.push([t,SATR,SATR,SATR,{sat:1}]);return eyes}
 // Missile defence cover right now, using the same limits as defend(): low = against sea-skimming missiles, max = against high targets.
 // Ships with faulty weapons or empty magazines give none. Patriots protect bases and cities on land.
-function shields(){const o=[];for(const s of G.ships){if(!isWar(s)||s.ord.k==='leave'||s.fail?.k==='weapons'||s.fail?.k==='radar')continue;const ok=lowAmmo(s)>.2;
-  const low=ok&&s.sm?(aewNear(s)?90:36):ok&&s.es?32:s.ram?10:0,max=ok&&s.sm?150:ok&&s.es?45:s.ram?10:0;if(low)o.push({x:s.x,y:s.y,low,max,id:s.id,inner:[ok&&s.es?WPN.es.r:0,s.ram?WPN.ram.r:0].filter(Boolean)})}
+function shields(){const o=[];for(const s of G.ships){if(!isWar(s)||s.ord.k==='leave'||s.fail?.k==='weapons'||s.fail?.k==='radar')continue;const ok=lowAmmo(s)>.2,c=CLS[s.cls];
+  const low=ok&&s.sm?Math.min(c.lr,aewNear(s)?90:36):ok&&s.es?Math.min(32,c.sr):0,max=ok&&s.sm?c.lr:ok&&s.es?c.sr:0;if(low)o.push({x:s.x,y:s.y,low,max,id:s.id,inner:ok&&s.es?[c.sr]:[]})}
  for(const L of G.land)if(L[L.w]>0&&!L.dst&&L.hp>=35)o.push(L.w==='th'?{x:L.x,y:L.y,low:0,max:200,th:1,id:L.id}:{x:L.x,y:L.y,low:L.w==='pac'?38:WPN[L.w].r,max:0,pac:1,id:L.id});return o}
 function sense(){
  const eyes=lookouts();
@@ -474,7 +474,7 @@ function minute(){
  if(G.hold)conf(-.004);if(G.conf>60)conf(-.0045);
  // allies think for themselves
  if(Math.floor(G.t)%20===0)for(const s of G.ships){if(s.side==='US'||!isWar(s)||s.ord.k==='leave')continue;
-  if(s.ord.k!=='port'&&lowAmmo(s)<.22&&CLS[s.cls].sm+CLS[s.cls].es+CLS[s.cls].ram>0){const p=PORTS.map((p,i)=>[D(p,s),i]).sort((a,b)=>a[0]-b[0])[0][1];orderShip(s,{k:'port',port:p});say(`${s.name}: Below minimum weapons. Heading to ${PORTS[p].n} to rearm.`,'say',s);continue}
+  if(s.ord.k!=='port'&&lowAmmo(s)<.22&&CLS[s.cls].sm+CLS[s.cls].es>0){const p=PORTS.map((p,i)=>[D(p,s),i]).sort((a,b)=>a[0]-b[0])[0][1];orderShip(s,{k:'port',port:p});say(`${s.name}: Below minimum weapons. Heading to ${PORTS[p].n} to rearm.`,'say',s);continue}
   if(s.ord.k==='port'||s.asked>G.t)continue;
   if(CLS[s.cls].mine){const m=G.mines.filter(m=>m.seen).sort((a,b)=>D(a,s)-D(b,s))[0];if(m)orderShip(s,{k:'move',x:m.x+5,y:m.y});else if(s.ord.k==='hold'&&R()<.15)orderShip(s,{k:'move',...pick([...LANE_IN.slice(4,8),...LANE_OUT.slice(1,5)])});continue}
   const t=byId(s.ord.tgt),inZone=q=>q.x>LL(54.2,0).x&&q.x<LL(57.4,0).x;if(s.ord.k==='escort'&&t&&inZone(t))continue;
